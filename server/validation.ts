@@ -45,6 +45,11 @@ export const websiteIdParamSchema = z
   .max(80)
   .regex(/^[a-zA-Z0-9_-]+$/, 'Invalid website identifier.');
 
+export const servicesQuerySchema = z.object({
+  category: z.string().trim().max(60, 'Category filter is too long.').optional().default(''),
+  q: z.string().trim().max(100, 'Search query is too long.').optional().default(''),
+});
+
 function isDisallowedIpv4(ip: string): boolean {
   const parts = ip.split('.').map((p) => Number(p));
   if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {

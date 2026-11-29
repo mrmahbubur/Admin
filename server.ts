@@ -7,6 +7,7 @@ import {
   assertSafeExternalUrl,
   createWebsiteSchema,
   inquirySchema,
+  servicesQuerySchema,
   websiteIdParamSchema,
 } from './server/validation';
 import {
@@ -1748,8 +1749,19 @@ app.get(['/health', '/api/health'], (_req, res) => {
 });
 
 app.get('/api/services', (req, res) => {
-  const categoryFilter = String(req.query.category || '').trim().toLowerCase();
-  const searchQuery = String(req.query.q || '').trim().toLowerCase();
+  const parsedQuery = servicesQuerySchema.safeParse({
+    category: typeof req.query.category === 'string' ? req.query.category : undefined,
+    q: typeof req.query.q === 'string' ? req.query.q : undefined,
+  });
+  if (!parsedQuery.success) {
+    return res.status(400).json({
+      success: false,
+      error: parsedQuery.error.issues[0]?.message || 'Invalid service filter query.',
+    });
+  }
+
+  const categoryFilter = parsedQuery.data.category.toLowerCase();
+  const searchQuery = parsedQuery.data.q.toLowerCase();
 
   let list = websitesState.servicesCatalog || MRS_SERVICES_CATALOG;
   if (categoryFilter && categoryFilter !== 'all') {
