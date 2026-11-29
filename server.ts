@@ -1,9 +1,25 @@
 import express, { type Response } from 'express';
-import path from 'path';
 import fs from 'fs';
+import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
+import { config } from './server/config';
+import {
+  assertSafeExternalUrl,
+  createWebsiteSchema,
+  inquirySchema,
+  websiteIdParamSchema,
+} from './server/validation';
+import {
+  adminMutationLimiter,
+  apiLimiter,
+  createCorsMiddleware,
+  createSecurityHeadersMiddleware,
+  enforceHttpsInProduction,
+  inquiryLimiter,
+  requireAdminToken,
+  safeErrorHandler,
+  syncLimiter,
+} from './server/middleware/security';
 import { MRS_SERVICES_CATALOG, SERVICES_PORTAL_URL } from './src/data/servicesCatalog';
 import {
   createDefaultCoreWebsites,
@@ -14,55 +30,32 @@ import {
 } from './src/data/siteDetailsData';
 import type { CatalogServiceItem, ServicesPortalStatus } from './src/types';
 
-dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 const app = express();
-const PORT = parseInt(
-  (process.env.RENDER ? process.env.PORT : '') ||
-    process.env.APP_PORT ||
-    process.env.DEFAULT_APP_PORT ||
-    '3000',
-  10
-);
-const isProd = process.env.NODE_ENV === 'production';
-const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
-app.use(express.json());
+const PORT = config.port;
+const isProd = config.isProd;
+const APP_URL = config.appUrl;
 
-const DATA_DIR = path.join(__dirname, 'data');
-const WEBSITES_CACHE_FILE = path.join(DATA_DIR, 'websites_cache.json');
-const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
-const LOGO_FILE = path.join(__dirname, 'public', 'site_logo.svg');
+app.use(enforceHttpsInProduction);
+app.use(createSecurityHeadersMiddleware());
+app.use(createCorsMiddleware());
+app.use(express.json({ limit: '32kb' }));
+app.use('/api', apiLimiter);
 
-function resolveGravatarIdentifier(raw: string): string {
-  const cleaned = raw.trim();
-  if (!cleaned) return 'mrxshahin';
-  if (cleaned.includes('@')) {
-    return crypto.createHash('sha256').update(cleaned.toLowerCase()).digest('hex');
-  }
-  return cleaned;
-}
+const DATA_DIR = config.dataDir;
+const WEBSITES_CACHE_FILE = config.websitesCacheFile;
+const INQUIRIES_FILE = config.inquiriesFile;
+const LOGO_FILE = config.logoFile;
 
-const GRAVATAR_IDENTIFIER = resolveGravatarIdentifier(
-  process.env.GRAVATAR_USERNAME || process.env.GRAVATAR_EMAIL || 'mrxshahin'
-);
-const GRAVATAR_API_KEY = (
-  process.env.GRAVATAR_API_KEY ||
-  process.env.GRAVATAR_KEY ||
-  process.env.GRAVATAR_TOKEN ||
-  process.env.GRAVATAR ||
-  process.env.GRAVATAR_SECRET ||
-  ''
-).trim();
-const GRAVATAR_V3_PROFILE_URL = `https://api.gravatar.com/v3/profiles/${encodeURIComponent(GRAVATAR_IDENTIFIER)}`;
-const GRAVATAR_PUBLIC_JSON_URL = `https://gravatar.com/${encodeURIComponent(GRAVATAR_IDENTIFIER)}.json`;
+const GRAVATAR_IDENTIFIER = config.gravatarIdentifier;
+const GRAVATAR_API_KEY = config.gravatarApiKey;
+const GRAVATAR_V3_PROFILE_URL = config.gravatarV3ProfileUrl;
+const GRAVATAR_PUBLIC_JSON_URL = config.gravatarPublicJsonUrl;
 
-const UPSTREAM_BASE = (process.env.UPSTREAM_SOURCE_URL || 'https://mrxshahin.ai.studio').replace(/\/$/, '');
-const UPSTREAM_RSS_URL = `${UPSTREAM_BASE}/rss.xml`;
-const UPSTREAM_POLICIES_URL = `${UPSTREAM_BASE}/api/policies/current`;
+const UPSTREAM_RSS_URL = config.upstreamRssUrl;
+const UPSTREAM_POLICIES_URL = config.upstreamPoliciesUrl;
 
 export interface WebsitePostPreview {
   title: string;
@@ -1827,38 +1820,43 @@ app.get('/api/websites/stream', async (req, res) => {
   res.write(`data: ${JSON.stringify({ type: 'initial', data: websitesState })}\n\n`);
 });
 
-app.post('/api/websites/sync', async (_req, res) => {
+app.post('/api/websites/sync', syncLimiter, async (_req, res) => {
   try {
     const updated = await syncAllWebsites();
     res.json({
       success: true,
       data: updated,
     });
-  } catch (err: any) {
+  } catch (err) {
+    console.error('[Sync Error]', err);
     res.status(500).json({
       success: false,
-      error: err?.message || 'Sync failed',
+      error: 'Unable to complete live synchronization right now.',
       data: websitesState,
     });
   }
 });
 
-app.post('/api/websites', async (req, res) => {
+app.post('/api/websites', adminMutationLimiter, requireAdminToken, async (req, res) => {
   try {
-    const { url, name, category, description } = req.body || {};
-    if (!url || typeof url !== 'string') {
-      return res.status(400).json({ success: false, error: 'Valid website URL is required.' });
+    const parsedBody = createWebsiteSchema.safeParse(req.body || {});
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        success: false,
+        error: parsedBody.error.issues[0]?.message || 'Invalid website submission.',
+      });
     }
+
+    const { url, name, category, description } = parsedBody.data;
 
     let parsedUrl: URL;
     try {
-      const normalized = url.trim().startsWith('http') ? url.trim() : `https://${url.trim()}`;
-      parsedUrl = new URL(normalized);
-      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
-        throw new Error('Invalid protocol');
-      }
-    } catch {
-      return res.status(400).json({ success: false, error: 'Please enter a valid http/https website URL.' });
+      parsedUrl = await assertSafeExternalUrl(url);
+    } catch (err: any) {
+      return res.status(400).json({
+        success: false,
+        error: err?.message || 'Please enter a valid public http/https website URL.',
+      });
     }
 
     const domain = parsedUrl.hostname;
@@ -1912,13 +1910,19 @@ app.post('/api/websites', async (req, res) => {
       site: probedSite,
       data: websitesState,
     });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Unable to add website.' });
+  } catch (err) {
+    console.error('[Add Website Error]', err);
+    res.status(500).json({ success: false, error: 'Unable to add website.' });
   }
 });
 
-app.delete('/api/websites/:id', (req, res) => {
-  const { id } = req.params;
+app.delete('/api/websites/:id', adminMutationLimiter, requireAdminToken, (req, res) => {
+  const parsedId = websiteIdParamSchema.safeParse(req.params.id);
+  if (!parsedId.success) {
+    return res.status(400).json({ success: false, error: 'Invalid website identifier.' });
+  }
+
+  const id = parsedId.data;
   const target = websitesState.websites.find((s) => s.id === id);
   if (!target) {
     return res.status(404).json({ success: false, error: 'Website not found.' });
@@ -1941,33 +1945,23 @@ app.delete('/api/websites/:id', (req, res) => {
   res.json({ success: true, data: websitesState });
 });
 
-app.post('/api/inquiries', (req, res) => {
-  const { name, email, topic, message } = req.body || {};
-  const cleanName = String(name || '').trim();
-  const cleanEmail = String(email || '').trim();
-  const cleanTopic = String(topic || 'General Inquiry').trim();
-  const cleanMessage = String(message || '').trim();
-
-  if (!cleanName || !cleanEmail || !cleanMessage) {
+app.post('/api/inquiries', inquiryLimiter, (req, res) => {
+  const parsedInquiry = inquirySchema.safeParse(req.body || {});
+  if (!parsedInquiry.success) {
     return res.status(400).json({
       success: false,
-      error: 'Please fill in your name, email address, and message.',
+      error: parsedInquiry.error.issues[0]?.message || 'Please check your inquiry fields.',
     });
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Please provide a valid email address for follow-up.',
-    });
-  }
+  const { name: cleanName, email: cleanEmail, topic: cleanTopic, message: cleanMessage } = parsedInquiry.data;
 
   const record = {
-    id: `inq-${Date.now().toString(36)}`,
-    name: cleanName.slice(0, 100),
-    email: cleanEmail.slice(0, 140),
-    topic: cleanTopic.slice(0, 80),
-    message: cleanMessage.slice(0, 2000),
+    id: `inq-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`,
+    name: cleanName,
+    email: cleanEmail,
+    topic: cleanTopic || 'General Inquiry',
+    message: cleanMessage,
     receivedAt: new Date().toISOString(),
   };
 
@@ -1984,6 +1978,10 @@ app.post('/api/inquiries', (req, res) => {
     fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(existing.slice(-200), null, 2), 'utf-8');
   } catch (err) {
     console.error('[Inquiries] Save warning:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Unable to record your inquiry right now. Please try again shortly.',
+    });
   }
 
   res.status(201).json({
@@ -2017,7 +2015,7 @@ async function startServer() {
     res.status(404).json({ success: false, error: 'API endpoint not found.' });
   });
 
-  // Canonical section & /dist path redirection for production hosting
+  // Canonical section & legal path redirection for production hosting
   const sectionRedirects: Record<string, string> = {
     '/websites': '/#websites-section',
     '/services': '/#services-section',
@@ -2026,6 +2024,8 @@ async function startServer() {
     '/skills': '/#skills-section',
     '/sponsors': '/#sponsors-section',
     '/contact': '/#contact-section',
+    '/privacy': '/#privacy',
+    '/terms': '/#terms',
   };
 
   for (const [routePath, anchorTarget] of Object.entries(sectionRedirects)) {
@@ -2061,8 +2061,8 @@ async function startServer() {
       }
     });
   } else {
-    const distCandidate = path.join(__dirname, 'dist');
-    const docsCandidate = path.join(__dirname, 'docs');
+    const distCandidate = path.join(config.rootDir, 'dist');
+    const docsCandidate = path.join(config.rootDir, 'docs');
     const staticDir = fs.existsSync(path.join(distCandidate, 'index.html'))
       ? distCandidate
       : docsCandidate;
@@ -2074,6 +2074,8 @@ async function startServer() {
       res.sendFile(path.join(staticDir, 'index.html'));
     });
   }
+
+  app.use(safeErrorHandler);
 
   const httpServer = app.listen(PORT, '0.0.0.0', () => {
     const hostDisplay = APP_URL || `http://0.0.0.0:${PORT}`;

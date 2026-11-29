@@ -56,29 +56,13 @@ export const ContactSection: React.FC = () => {
         return;
       }
 
-      const localId = `inq-${Date.now().toString(36)}`;
-      try {
-        const prev = JSON.parse(localStorage.getItem('mrs_inquiries_local') || '[]');
-        localStorage.setItem(
-          'mrs_inquiries_local',
-          JSON.stringify([
-            ...(Array.isArray(prev) ? prev : []),
-            { id: localId, name, email, topic, message, receivedAt: new Date().toISOString() },
-          ])
-        );
-      } catch {
-        // Ignore storage errors
-      }
-      setReceiptId(localId);
-      setName('');
-      setEmail('');
-      setMessage('');
+      setErrorMsg(
+        'Direct inquiry endpoint is offline in static preview. Please submit your request via mrs-services.ai.studio.'
+      );
     } catch {
-      const localId = `inq-${Date.now().toString(36)}`;
-      setReceiptId(localId);
-      setName('');
-      setEmail('');
-      setMessage('');
+      setErrorMsg(
+        'Unable to reach the inquiry server right now. Please try again or submit via mrs-services.ai.studio.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -250,6 +234,7 @@ export const ContactSection: React.FC = () => {
                       type="text"
                       placeholder="Full name"
                       required
+                      maxLength={100}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] text-[#0f172a] dark:text-[#f1f5f9] text-[16px] sm:text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#2563eb] dark:focus:ring-[#38bdf8]"
@@ -268,6 +253,7 @@ export const ContactSection: React.FC = () => {
                       type="email"
                       placeholder="you@example.com"
                       required
+                      maxLength={140}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] text-[#0f172a] dark:text-[#f1f5f9] text-[16px] sm:text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#2563eb] dark:focus:ring-[#38bdf8]"
@@ -311,6 +297,7 @@ export const ContactSection: React.FC = () => {
                     rows={4}
                     placeholder="Describe your technical issue, document task, or remote project..."
                     required
+                    maxLength={2000}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] text-[#0f172a] dark:text-[#f1f5f9] text-[16px] sm:text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#2563eb] dark:focus:ring-[#38bdf8] resize-none"

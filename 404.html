@@ -15,6 +15,8 @@
         else if (lower.indexOf('skills') !== -1) section = '#skills-section';
         else if (lower.indexOf('sponsors') !== -1) section = '#sponsors-section';
         else if (lower.indexOf('contact') !== -1) section = '#contact-section';
+        else if (lower.indexOf('privacy') !== -1) section = '#privacy';
+        else if (lower.indexOf('terms') !== -1) section = '#terms';
 
         var segments = path.split('/').filter(Boolean);
         if (segments.length >= 1) {

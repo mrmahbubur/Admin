@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
+import { LegalModal, type LegalDocType } from './LegalModal';
 
 interface FooterProps {
   darkMode: boolean;
@@ -9,6 +10,32 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) => {
   const { adminProfile, websites, yearly } = useStudio();
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+
+  useEffect(() => {
+    const syncLegalFromHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#privacy') setActiveLegalDoc('privacy');
+      else if (hash === '#terms') setActiveLegalDoc('terms');
+    };
+    syncLegalFromHash();
+    window.addEventListener('hashchange', syncLegalFromHash);
+    return () => window.removeEventListener('hashchange', syncLegalFromHash);
+  }, []);
+
+  const openLegalDoc = (doc: LegalDocType) => {
+    setActiveLegalDoc(doc);
+    if (window.location.hash !== `#${doc}`) {
+      window.history.replaceState(null, '', `#${doc}`);
+    }
+  };
+
+  const closeLegalDoc = () => {
+    setActiveLegalDoc(null);
+    if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   return (
     <footer className="bg-[#070b14] text-[#94a3b8] text-[13.5px] pt-16 pb-10 border-t border-[#1c273b]">
@@ -108,7 +135,7 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
             </ul>
           </div>
 
-          {/* Col 4: Official Channels */}
+          {/* Col 4: Official Channels & Legal */}
           <div className="space-y-3.5">
             <h4 className="text-white font-semibold text-[14px]">Official Channels</h4>
             <ul className="space-y-2.5 text-[#94a3b8]">
@@ -147,6 +174,23 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
                   LinkedIn Profile
                 </a>
               </li>
+              <li className="pt-1 flex items-center gap-3 text-[12.5px]">
+                <button
+                  type="button"
+                  onClick={() => openLegalDoc('privacy')}
+                  className="hover:text-white transition-colors cursor-pointer underline underline-offset-4"
+                >
+                  Privacy Policy
+                </button>
+                <span aria-hidden="true" className="text-[#475569]">·</span>
+                <button
+                  type="button"
+                  onClick={() => openLegalDoc('terms')}
+                  className="hover:text-white transition-colors cursor-pointer underline underline-offset-4"
+                >
+                  Terms of Service
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -161,6 +205,14 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
           </div>
         </div>
       </div>
+
+      <LegalModal
+        activeDoc={activeLegalDoc}
+        siteName={adminProfile.siteName}
+        currentYear={yearly.currentYear}
+        onClose={closeLegalDoc}
+        onSwitchDoc={openLegalDoc}
+      />
     </footer>
   );
 };
