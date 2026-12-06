@@ -1,7 +1,7 @@
-import flagshipImg from '../assets/images/studio_flagship_portal_1794517091830.jpg';
-import adminImg from '../assets/images/business_admin_portal_1794517092190.jpg';
-import techImg from '../assets/images/tech_learning_hub_1794517093096.jpg';
-import charityImg from '../assets/images/charity_foundation_portal_1794517091973.jpg';
+import flagshipImg from '../assets/images/studio_flagship_portal_1794517091830.webp';
+import adminImg from '../assets/images/business_admin_portal_1794517092190.webp';
+import techImg from '../assets/images/tech_learning_hub_1794517093096.webp';
+import charityImg from '../assets/images/charity_foundation_portal_1794517091973.webp';
 
 export type MediaAssetKey = 'flagship' | 'admin' | 'tech' | 'charity';
 

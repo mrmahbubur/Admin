@@ -1,8 +1,14 @@
 import React from 'react';
 import { ArrowRight, Award, Briefcase, Check, GraduationCap, Languages } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
+import { resolveInternalHref } from '../utils/sitePaths';
 import { DisplayAdBanner } from './DisplayAdBanner';
 import { SponsorAdSlot } from './SponsorAdSlot';
+
+interface AboutCredentialsProps {
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
+}
 
 function resolveExactServiceRequestUrl(topicTitle: string): string {
   const t = topicTitle.toLowerCase();
@@ -36,7 +42,10 @@ function resolveExactServiceRequestUrl(topicTitle: string): string {
   return 'https://mrs-services.ai.studio/request/it-support-troubleshooting';
 }
 
-export const AboutCredentials: React.FC = () => {
+export const AboutCredentials: React.FC<AboutCredentialsProps> = ({
+  currentRoute = '/',
+  onNavigate,
+}) => {
   const { adminProfile } = useStudio();
 
   return (
@@ -45,13 +54,32 @@ export const AboutCredentials: React.FC = () => {
       className="py-16 sm:py-20 bg-white dark:bg-[#0a101b] border-b border-[#dbe3ee] dark:border-[#1c273b] transition-colors duration-200"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="mb-10 sm:mb-12 space-y-2">
-          <div className="text-[13px] font-mono font-medium text-[#2563eb] dark:text-[#38bdf8]">
-            Verified Credentials
+        <div className="mb-10 sm:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="text-[13px] font-mono font-medium text-[#2563eb] dark:text-[#38bdf8]">
+              Verified Credentials
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0f172a] dark:text-white tracking-tight text-balance">
+              About {adminProfile.siteName} &amp; Verified Background
+            </h2>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0f172a] dark:text-white tracking-tight text-balance">
-            About {adminProfile.siteName} &amp; Verified Background
-          </h2>
+
+          <div className="flex flex-wrap items-center gap-4 text-[13px] font-semibold shrink-0">
+            <a
+              href={resolveInternalHref('/about/', currentRoute)}
+              onClick={(e) => onNavigate?.('/about/', e)}
+              className="text-[#2563eb] dark:text-[#38bdf8] hover:underline underline-offset-4"
+            >
+              Read Full About Page
+            </a>
+            <a
+              href={resolveInternalHref('/guides/', currentRoute)}
+              onClick={(e) => onNavigate?.('/guides/', e)}
+              className="text-[#475569] dark:text-[#94a3b8] hover:text-[#2563eb] dark:hover:text-[#38bdf8] hover:underline underline-offset-4"
+            >
+              Guides &amp; Templates
+            </a>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

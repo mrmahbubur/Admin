@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe } from 'lucide-react';
 import { getDisplayBannerAd } from '../data/displayAdsData';
+import { AFFILIATE_DISCLOSURE_SHORT } from '../data/siteFacts';
 import { trackAdClick, trackAdImpression } from '../utils/adAnalytics';
+import { resolveInternalHref } from '../utils/sitePaths';
 
 interface DisplayAdBannerProps {
   adId: string;
@@ -90,7 +92,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
             <a
               href={ad.href}
               target="_blank"
-              rel="noopener noreferrer sponsored nofollow"
+              rel="sponsored noopener noreferrer"
               onClick={handleAdClick}
               className="lg:col-span-8 block relative bg-[#f8fafc] dark:bg-[#070b14] aspect-[1200/628] overflow-hidden group border-b lg:border-b-0 lg:border-r border-[#dbe3ee] dark:border-[#1c273b]"
               aria-label={`${ad.advertiser} — ${ad.title}`}
@@ -129,12 +131,18 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
 
               <div className="pt-4 border-t border-[#dbe3ee] dark:border-[#1c273b] space-y-3">
                 <div className="text-[11.5px] font-mono text-[#64748b] dark:text-[#94a3b8]">
-                  Official Affiliate Partner · Opens Storefront
+                  <span>{AFFILIATE_DISCLOSURE_SHORT} </span>
+                  <a
+                    href={resolveInternalHref('/disclosure/')}
+                    className="text-[#2563eb] dark:text-[#38bdf8] hover:underline"
+                  >
+                    Affiliate Disclosure
+                  </a>
                 </div>
                 <a
                   href={ad.href}
                   target="_blank"
-                  rel="noopener noreferrer sponsored nofollow"
+                  rel="sponsored noopener noreferrer"
                   onClick={handleAdClick}
                   className="w-full whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white text-[13.5px] font-bold transition-colors"
                 >
@@ -176,7 +184,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
               <a
                 href={ad.href}
                 target="_blank"
-                rel="noopener noreferrer sponsored nofollow"
+                rel="sponsored noopener noreferrer"
                 onClick={handleAdClick}
                 className={`block w-full ${
                   isCompact ? 'max-w-[320px] aspect-[320/100]' : 'max-w-[468px] aspect-[468/90]'
@@ -202,7 +210,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
               <a
                 href={ad.href}
                 target="_blank"
-                rel="noopener noreferrer sponsored nofollow"
+                rel="sponsored noopener noreferrer"
                 onClick={handleAdClick}
                 className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-[#f4f7fb] dark:bg-[#070b14] hover:border-[#2563eb] dark:hover:border-[#38bdf8] text-[12.5px] font-semibold text-[#0f172a] dark:text-[#f1f5f9] hover:text-[#2563eb] dark:hover:text-[#38bdf8] transition-colors"
               >
@@ -232,7 +240,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
             <a
               href={ad.href}
               target="_blank"
-              rel="noopener noreferrer sponsored nofollow"
+              rel="sponsored noopener noreferrer"
               onClick={handleAdClick}
               className="block w-full max-w-[300px] aspect-[300/250] rounded-xl overflow-hidden border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] group"
               aria-label={`${ad.advertiser} — ${ad.title}`}
@@ -266,7 +274,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
               <a
                 href={ad.href}
                 target="_blank"
-                rel="noopener noreferrer sponsored nofollow"
+                rel="sponsored noopener noreferrer"
                 onClick={handleAdClick}
                 className="whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white text-[12px] font-semibold transition-colors"
               >
@@ -286,7 +294,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
         <a
           href={ad.href}
           target="_blank"
-          rel="noopener noreferrer sponsored nofollow"
+          rel="sponsored noopener noreferrer"
           onClick={handleAdClick}
           className="h-full group rounded-2xl border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] tech-surface hover:border-[#2563eb] dark:hover:border-[#38bdf8] transition-colors overflow-hidden flex flex-col justify-between"
         >
@@ -339,7 +347,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
         <a
           href={ad.href}
           target="_blank"
-          rel="noopener noreferrer sponsored nofollow"
+          rel="sponsored noopener noreferrer"
           onClick={handleAdClick}
           className="h-full group p-4 sm:p-5 rounded-2xl border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] tech-surface hover:border-[#2563eb] dark:hover:border-[#38bdf8] transition-colors flex flex-col justify-between gap-4"
         >
@@ -388,7 +396,7 @@ export const DisplayAdBanner: React.FC<DisplayAdBannerProps> = ({
       <a
         href={ad.href}
         target="_blank"
-        rel="noopener noreferrer sponsored nofollow"
+        rel="sponsored noopener noreferrer"
         onClick={handleAdClick}
         className="h-full group rounded-2xl border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] tech-surface hover:border-[#2563eb] dark:hover:border-[#38bdf8] transition-colors overflow-hidden flex flex-col justify-between"
       >

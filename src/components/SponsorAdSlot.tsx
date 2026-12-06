@@ -2,12 +2,15 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SPONSOR_ADS_LINKS } from '../data/sponsorsData';
 import { trackAdClick, trackAdImpression } from '../utils/adAnalytics';
+import { resolveInternalHref } from '../utils/sitePaths';
 
 interface SponsorAdSlotProps {
   ids: string[];
   heading?: string;
   compact?: boolean;
   placement?: string;
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
@@ -15,6 +18,8 @@ export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
   heading = 'Sponsored Partners',
   compact = false,
   placement = 'inline_partner_slot',
+  currentRoute = '/',
+  onNavigate,
 }) => {
   const slots = SPONSOR_ADS_LINKS.filter((item) => ids.includes(item.id));
   const containerRef = useRef<HTMLElement | null>(null);
@@ -67,12 +72,23 @@ export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
         <span className="text-[11.5px] font-mono font-semibold text-[#2563eb] dark:text-[#38bdf8]">
           {heading}
         </span>
-        <a
-          href="#sponsors-section"
-          className="text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8] hover:text-[#2563eb] dark:hover:text-[#38bdf8] transition-colors"
-        >
-          Sponsored · View All
-        </a>
+        <div className="flex items-center gap-3 text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8]">
+          <a
+            href={resolveInternalHref('/disclosure/', currentRoute)}
+            onClick={(e) => onNavigate?.('/disclosure/', e)}
+            className="hover:text-[#2563eb] dark:hover:text-[#38bdf8] hover:underline"
+          >
+            Affiliate Disclosure
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={resolveInternalHref('/contact/', currentRoute)}
+            onClick={(e) => onNavigate?.('/contact/', e)}
+            className="hover:text-[#2563eb] dark:hover:text-[#38bdf8] transition-colors"
+          >
+            Sponsored Partners
+          </a>
+        </div>
       </div>
 
       <div
@@ -85,7 +101,7 @@ export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
             key={sponsor.id}
             href={sponsor.url}
             target="_blank"
-            rel="noopener noreferrer sponsored nofollow"
+            rel="sponsored noopener noreferrer"
             onClick={() =>
               trackAdClick({
                 adId: sponsor.id,

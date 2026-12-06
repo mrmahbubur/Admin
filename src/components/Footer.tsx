@@ -1,41 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
-import { LegalModal, type LegalDocType } from './LegalModal';
+import { VERIFIED_SOCIAL_PROFILES } from '../data/siteFacts';
+import { resolveInternalHref, resolvePublicAsset } from '../utils/sitePaths';
 
 interface FooterProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) => {
-  const { adminProfile, websites, yearly } = useStudio();
-  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+export const Footer: React.FC<FooterProps> = ({
+  darkMode,
+  onToggleDarkMode,
+  currentRoute = '/',
+  onNavigate,
+}) => {
+  const { adminProfile, websites, servicesCatalog, yearly } = useStudio();
+  const avatarSrc =
+    adminProfile.avatarUrl && /^https?:\/\//i.test(adminProfile.avatarUrl)
+      ? adminProfile.avatarUrl
+      : resolvePublicAsset('mrs_profile_avatar.webp', currentRoute);
 
-  useEffect(() => {
-    const syncLegalFromHash = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash === '#privacy') setActiveLegalDoc('privacy');
-      else if (hash === '#terms') setActiveLegalDoc('terms');
-    };
-    syncLegalFromHash();
-    window.addEventListener('hashchange', syncLegalFromHash);
-    return () => window.removeEventListener('hashchange', syncLegalFromHash);
-  }, []);
-
-  const openLegalDoc = (doc: LegalDocType) => {
-    setActiveLegalDoc(doc);
-    if (window.location.hash !== `#${doc}`) {
-      window.history.replaceState(null, '', `#${doc}`);
-    }
-  };
-
-  const closeLegalDoc = () => {
-    setActiveLegalDoc(null);
-    if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  };
+  const navLinkProps = (targetRoute: string) => ({
+    href: resolveInternalHref(targetRoute, currentRoute),
+    onClick: (e: React.MouseEvent<HTMLAnchorElement>) => onNavigate?.(targetRoute, e),
+  });
 
   return (
     <footer className="bg-[#070b14] text-[#94a3b8] text-[13.5px] pt-16 pb-10 border-t border-[#1c273b]">
@@ -45,8 +36,12 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src={adminProfile.avatarUrl}
-                alt={adminProfile.avatarAltText || adminProfile.siteName}
+                src={avatarSrc}
+                alt={adminProfile.avatarAltText || `${adminProfile.siteName} official profile portrait`}
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-10 h-10 rounded-full object-cover border-2 border-[#38bdf8]/75 bg-[#0c121e]"
               />
@@ -72,37 +67,47 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
             </button>
           </div>
 
-          {/* Col 2: Page Sections */}
+          {/* Col 2: Static Site Pages */}
           <div className="space-y-3.5">
-            <h4 className="text-white font-semibold text-[14px]">Navigation</h4>
+            <h4 className="text-white font-semibold text-[14px]">Pages &amp; Trust</h4>
             <ul className="space-y-2.5 text-[#94a3b8]">
               <li>
-                <a href="#websites-section" className="hover:text-white transition-colors">
-                  Websites Slideshow
+                <a {...navLinkProps('/')} className="hover:text-white transition-colors">
+                  Home Overview
                 </a>
               </li>
               <li>
-                <a href="#services-section" className="hover:text-white transition-colors">
-                  Services Catalog
+                <a {...navLinkProps('/websites/')} className="hover:text-white transition-colors">
+                  Websites Directory ({websites.length})
                 </a>
               </li>
               <li>
-                <a href="#about-section" className="hover:text-white transition-colors">
-                  About &amp; Credentials
+                <a {...navLinkProps('/services/')} className="hover:text-white transition-colors">
+                  All Services ({servicesCatalog.length})
                 </a>
               </li>
               <li>
-                <a href="#skills-section" className="hover:text-white transition-colors">
-                  Skills &amp; Feeds
+                <a {...navLinkProps('/services/technical-admin/')} className="hover:text-white transition-colors">
+                  Technical &amp; Admin Services
                 </a>
               </li>
               <li>
-                <a href="#sponsors-section" className="hover:text-white transition-colors">
-                  Sponsored Partners
+                <a {...navLinkProps('/services/iptv-plans/')} className="hover:text-white transition-colors">
+                  IPTV Streaming Plans
                 </a>
               </li>
               <li>
-                <a href="#contact-section" className="hover:text-white transition-colors">
+                <a {...navLinkProps('/guides/')} className="hover:text-white transition-colors">
+                  Guides &amp; Templates
+                </a>
+              </li>
+              <li>
+                <a {...navLinkProps('/about/')} className="hover:text-white transition-colors">
+                  About {adminProfile.siteName}
+                </a>
+              </li>
+              <li>
+                <a {...navLinkProps('/contact/')} className="hover:text-white transition-colors">
                   Contact {adminProfile.siteName}
                 </a>
               </li>
@@ -113,12 +118,15 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
           <div className="space-y-3.5">
             <h4 className="text-white font-semibold text-[14px]">Websites Network</h4>
             <ul className="space-y-2.5 text-[#94a3b8]">
-              {websites.slice(0, 6).map((site) => (
+              {websites.slice(0, 7).map((site) => (
                 <li key={site.id}>
                   <a
-                    href={site.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={site.slug ? resolveInternalHref(`/websites/${site.slug}/`, currentRoute) : site.url}
+                    onClick={
+                      site.slug
+                        ? (e) => onNavigate?.(`/websites/${site.slug}/`, e)
+                        : undefined
+                    }
                     className="hover:text-white transition-colors flex items-center justify-between gap-2"
                   >
                     <span className="truncate">{site.name}</span>
@@ -135,61 +143,35 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
             </ul>
           </div>
 
-          {/* Col 4: Official Channels & Legal */}
+          {/* Col 4: Verified Profiles & Legal */}
           <div className="space-y-3.5">
-            <h4 className="text-white font-semibold text-[14px]">Official Channels</h4>
+            <h4 className="text-white font-semibold text-[14px]">Verified Profiles &amp; Legal</h4>
             <ul className="space-y-2.5 text-[#94a3b8]">
-              <li>
-                <a
-                  href="https://mrs-services.ai.studio/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors font-mono text-[12.5px]"
-                >
-                  mrs-services.ai.studio
-                </a>
-              </li>
-              <li>
-                <a href="#contact-section" className="hover:text-white transition-colors">
-                  Send Service Inquiry
-                </a>
-              </li>
-              <li>
-                <a
-                  href={adminProfile.socials.calendlyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  Calendly Scheduling
-                </a>
-              </li>
-              <li>
-                <a
-                  href={adminProfile.socials.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  LinkedIn Profile
-                </a>
-              </li>
-              <li className="pt-1 flex items-center gap-3 text-[12.5px]">
-                <button
-                  type="button"
-                  onClick={() => openLegalDoc('privacy')}
-                  className="hover:text-white transition-colors cursor-pointer underline underline-offset-4"
-                >
+              {VERIFIED_SOCIAL_PROFILES.map((profile) => (
+                <li key={profile.url}>
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors flex items-center justify-between gap-2"
+                  >
+                    <span>{profile.label}</span>
+                    <span className="text-[11.5px] font-mono text-[#64748b] truncate">{profile.handle}</span>
+                  </a>
+                </li>
+              ))}
+              <li className="pt-2 border-t border-[#1c273b] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
+                <a {...navLinkProps('/privacy/')} className="hover:text-white transition-colors underline underline-offset-4">
                   Privacy Policy
-                </button>
+                </a>
                 <span aria-hidden="true" className="text-[#475569]">·</span>
-                <button
-                  type="button"
-                  onClick={() => openLegalDoc('terms')}
-                  className="hover:text-white transition-colors cursor-pointer underline underline-offset-4"
-                >
+                <a {...navLinkProps('/terms/')} className="hover:text-white transition-colors underline underline-offset-4">
                   Terms of Service
-                </button>
+                </a>
+                <span aria-hidden="true" className="text-[#475569]">·</span>
+                <a {...navLinkProps('/disclosure/')} className="hover:text-white transition-colors underline underline-offset-4">
+                  Affiliate Disclosure
+                </a>
               </li>
             </ul>
           </div>
@@ -205,14 +187,6 @@ export const Footer: React.FC<FooterProps> = ({ darkMode, onToggleDarkMode }) =>
           </div>
         </div>
       </div>
-
-      <LegalModal
-        activeDoc={activeLegalDoc}
-        siteName={adminProfile.siteName}
-        currentYear={yearly.currentYear}
-        onClose={closeLegalDoc}
-        onSwitchDoc={openLegalDoc}
-      />
     </footer>
   );
 };

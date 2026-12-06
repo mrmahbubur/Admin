@@ -1,6 +1,11 @@
 import type { EcosystemWebsite } from '../types';
+import { MRS_SERVICES_CATALOG } from './servicesCatalog';
+
+const TECH_SERVICE_COUNT = MRS_SERVICES_CATALOG.filter((s) => s.category === 'M R S Services').length;
+const TOTAL_SERVICE_COUNT = MRS_SERVICES_CATALOG.length;
 
 export interface SiteDetailSpec {
+  slug: string;
   category: string;
   badge: string;
   description: string;
@@ -13,15 +18,16 @@ export interface SiteDetailSpec {
 
 export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
   'mrs-services.ai.studio': {
+    slug: 'all-services',
     category: 'Automation & Digital Services Portal',
     badge: 'SERVICES',
     description:
       'Automate. Deliver. Grow. Browse professional technical and digital solutions, request quotes, Client ID & PIN portal access, and SLA-backed delivery.',
     overview:
-      'Dedicated digital services storefront and client operations portal of M R S. Features 12 specialized technical, web management, writing, design, and administrative services (S-MRS-01 to S-MRS-12) plus IPTV VIP Pass subscriptions (S-IPTV-01), with dedicated direct request endpoints (/request/:id), structured scope definitions, and transparent USD and BDT rates.',
+      `Dedicated digital services storefront and client operations portal of M R S. Features ${TECH_SERVICE_COUNT} specialized technical, web management, writing, design, and administrative services plus IPTV VIP Pass subscriptions (${TOTAL_SERVICE_COUNT} total services), with dedicated direct request endpoints (/request/:id), structured scope definitions, and transparent USD and BDT rates.`,
     features: [
       'Direct per-service request intake pages (/request/:id) and catalog browsing',
-      '12 technical, CMS, AI, and admin services plus M R S IPTV VIP Pass plans',
+      `${TECH_SERVICE_COUNT} technical, CMS, AI, and admin services plus M R S IPTV VIP Pass plans`,
       'Client ID & PIN workspace portal with QA checklists and turnaround tracking',
       'Transparent USD and BDT pricing with clear scope inclusions and revision terms',
     ],
@@ -30,6 +36,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'admin',
   },
   'shahin-iptv.ai.studio': {
+    slug: 'iptv-web',
     category: 'Live Streaming & Media Platform',
     badge: 'LIVE WEB APP',
     description:
@@ -47,6 +54,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'flagship',
   },
   'mrmahbubur.github.io/apps-store': {
+    slug: 'apps-store',
     category: 'Official IPTV & Software Store',
     badge: 'APPS STORE',
     description:
@@ -64,6 +72,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'tech',
   },
   'mrs-pcn.ai.studio': {
+    slug: 'private-cn',
     category: 'Private Communication Network',
     badge: 'PRIVATE APP',
     description: 'Everything is Private And Safe',
@@ -80,6 +89,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'tech',
   },
   'mrmahbubur.github.io/camellia-shop': {
+    slug: 'camellia-shop',
     category: 'Workspace Electronics & Hardware Store',
     badge: 'E-COMMERCE',
     description: 'Global E-commerce Site, For making life easier.',
@@ -96,6 +106,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'admin',
   },
   'mrmahbubur.github.io/charity-foundation': {
+    slug: 'charity-project',
     category: 'Humanitarian & Community Initiative',
     badge: 'CHARITY',
     description:
@@ -113,6 +124,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'charity',
   },
   'mrmahbubur.github.io/camellia-ai': {
+    slug: 'camellia-ai',
     category: 'Multi-Provider AI Assistant',
     badge: 'AI TOOL',
     description:
@@ -130,6 +142,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'tech',
   },
   'mrmahbubur.github.io/admin': {
+    slug: 'admin-hub',
     category: 'Official Admin Hub Portal',
     badge: 'ADMIN HUB',
     description:
@@ -139,7 +152,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     features: [
       '24/7 Server-Sent Events (SSE) synchronization with live ecosystem HTTP telemetry',
       'Unified showcase of all verified M R S web portals, capabilities, and site dossiers',
-      'Full 13-service catalog wired directly to exact request URLs on mrs-services.ai.studio',
+      `Full ${TOTAL_SERVICE_COUNT}-service catalog wired directly to exact request URLs on mrs-services.ai.studio`,
       'Verified external social directory and direct technical inquiry dispatch form',
     ],
     techHighlights: ['24/7 SSE Sync', 'Live HTTP Probing', 'Service Catalog API', 'Zero Personal Exposure'],
@@ -147,6 +160,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'admin',
   },
   'mrxshahin.ai.studio': {
+    slug: 'ai-portfolio',
     category: 'Official Portfolio & AI Concierge',
     badge: 'AI CONCIERGE',
     description:
@@ -164,6 +178,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'flagship',
   },
   'mrs-smart-finds.onrender.com': {
+    slug: 'smart-finds',
     category: 'Curated Shopping & Buying Guides',
     badge: 'CURATED SHOP',
     description:
@@ -181,6 +196,7 @@ export const CURATED_SITE_DETAILS: Record<string, SiteDetailSpec> = {
     imageKey: 'admin',
   },
   'mrxshahin.onrender.com': {
+    slug: 'auto-blog',
     category: 'Automated Tech & Releases Editorial',
     badge: 'AUTO BLOG',
     description:
@@ -281,6 +297,7 @@ export function enrichWebsiteWithCuratedDetails<T extends EcosystemWebsite>(site
 
   return {
     ...site,
+    slug: curated.slug || site.slug,
     category: curated.category || site.category,
     badge: curated.badge || site.badge,
     imageKey: curated.imageKey || site.imageKey,

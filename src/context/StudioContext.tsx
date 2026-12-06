@@ -5,6 +5,7 @@ import {
   createDefaultCoreWebsites,
   enrichWebsitesStateWithCuratedDetails,
 } from '../data/siteDetailsData';
+import { resolveApiUrl, resolvePublicAsset } from '../utils/sitePaths';
 import type {
   AdminProfileData,
   CatalogServiceItem,
@@ -59,7 +60,7 @@ const defaultAdminProfile: AdminProfileData = {
   location: ADMIN_SITE_CONFIG.location,
   timezone: 'GMT+06:00',
   headerImage: 'https://1.gravatar.com/userimage/140624186/eb80b95de8da05aca3d1b6e47836f736?size=1024',
-  avatarUrl: ADMIN_SITE_CONFIG.avatarUrl,
+  avatarUrl: resolvePublicAsset(ADMIN_SITE_CONFIG.avatarUrl),
   avatarAltText: 'M R S official profile portrait',
   pronouns: '',
   pronunciation: '',
@@ -325,7 +326,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const fetchWebsites = async (): Promise<boolean> => {
     try {
-      const res = await fetch(`./api/websites?_t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(resolveApiUrl(`api/websites?_t=${Date.now()}`), { cache: 'no-store' });
       const json = await parseJsonIfAvailable(res);
       if (json?.success && json?.data) {
         setHubState(enrichWebsitesStateWithCuratedDetails(json.data));
@@ -340,7 +341,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const syncWebsites = async () => {
     setIsSyncing(true);
     try {
-      const res = await fetch('./api/websites/sync', { method: 'POST' });
+      const res = await fetch(resolveApiUrl('api/websites/sync'), { method: 'POST' });
       const json = await parseJsonIfAvailable(res);
       if (json?.success && json?.data) {
         setHubState(enrichWebsitesStateWithCuratedDetails(json.data));
@@ -373,7 +374,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       sseStarted = true;
       try {
-        eventSource = new EventSource('./api/websites/stream');
+        eventSource = new EventSource(resolveApiUrl('api/websites/stream'));
         eventSource.onopen = () => {
           reconnectDelayMs = 1500;
           if (mounted) {

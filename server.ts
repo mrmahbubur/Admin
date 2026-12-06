@@ -2027,24 +2027,10 @@ async function startServer() {
     res.status(404).json({ success: false, error: 'API endpoint not found.' });
   });
 
-  // Canonical section & legal path redirection for production hosting
-  const sectionRedirects: Record<string, string> = {
-    '/websites': '/#websites-section',
-    '/services': '/#services-section',
-    '/credentials': '/#about-section',
-    '/about': '/#about-section',
-    '/skills': '/#skills-section',
-    '/sponsors': '/#sponsors-section',
-    '/contact': '/#contact-section',
-    '/privacy': '/#privacy',
-    '/terms': '/#terms',
-  };
-
-  for (const [routePath, anchorTarget] of Object.entries(sectionRedirects)) {
-    app.get(routePath, (_req, res) => {
-      res.redirect(302, anchorTarget);
-    });
-  }
+  // Legacy section path redirects (multi-page routes /websites/, /services/, /guides/, /about/, /contact/, /privacy/, /terms/, /disclosure/ serve real HTML directly)
+  app.get('/credentials', (_req, res) => res.redirect(301, '/about/'));
+  app.get('/skills', (_req, res) => res.redirect(302, '/#skills-section'));
+  app.get('/sponsors', (_req, res) => res.redirect(302, '/#sponsors-section'));
 
   app.get(['/dist', '/dist/*'], (_req, res) => {
     res.redirect(301, '/');
@@ -2080,10 +2066,14 @@ async function startServer() {
       : docsCandidate;
     app.use(express.static(staticDir, { maxAge: '1h', index: 'index.html' }));
     app.get('*', (req, res) => {
-      if (req.path !== '/' && req.path.endsWith('/')) {
-        return res.redirect(301, req.path.slice(0, -1));
+      const cleaned = req.path.replace(/^\/+|\/+$/g, '');
+      const candidateIndex = cleaned
+        ? path.join(staticDir, cleaned, 'index.html')
+        : path.join(staticDir, 'index.html');
+      if (fs.existsSync(candidateIndex)) {
+        return res.sendFile(candidateIndex);
       }
-      res.sendFile(path.join(staticDir, 'index.html'));
+      res.status(404).sendFile(path.join(staticDir, 'index.html'));
     });
   }
 

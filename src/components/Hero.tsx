@@ -1,15 +1,28 @@
 import React from 'react';
 import { ArrowDownRight, Calendar, Moon, Sun } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
+import { DATA_LAST_UPDATED_ISO, DATA_LAST_UPDATED_LABEL } from '../data/siteFacts';
+import { resolveInternalHref, resolvePublicAsset } from '../utils/sitePaths';
 
 interface HeroProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
-  const { adminProfile, websites, upstreamStatus, yearly } = useStudio();
+export const Hero: React.FC<HeroProps> = ({
+  darkMode,
+  onToggleDarkMode,
+  currentRoute = '/',
+  onNavigate,
+}) => {
+  const { adminProfile, websites, servicesCatalog, upstreamStatus, yearly } = useStudio();
   const onlineCount = websites.filter((site) => site.status === 'online').length;
+  const avatarSrc =
+    adminProfile.avatarUrl && /^https?:\/\//i.test(adminProfile.avatarUrl)
+      ? adminProfile.avatarUrl
+      : resolvePublicAsset('mrs_profile_avatar.webp', currentRoute);
 
   return (
     <section
@@ -31,6 +44,10 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
             )}
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">Since {yearly.establishedYear}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              Last updated <time dateTime={DATA_LAST_UPDATED_ISO}>{DATA_LAST_UPDATED_LABEL}</time>
+            </span>
           </div>
 
           <button
@@ -60,19 +77,26 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
               </p>
 
               <p className="text-[15px] sm:text-[16px] text-[#475569] dark:text-[#94a3b8] leading-relaxed max-w-[60ch]">
-                {adminProfile.tagline && adminProfile.tagline !== adminProfile.roleTitle
-                  ? `${adminProfile.tagline}. ${adminProfile.availabilityNote}`
-                  : adminProfile.availabilityNote}
+                Central digital hub covering {websites.length} live websites and apps, {servicesCatalog.length} remote IT, virtual assistance, CMS web management, and technical writing services, plus practical setup guides and verified partner tools.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="#websites-section"
+                href={resolveInternalHref('/websites/', currentRoute)}
+                onClick={(e) => onNavigate?.('/websites/', e)}
                 className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#3b82f6] dark:hover:bg-[#2563eb] text-white text-[13.5px] font-bold transition-colors"
               >
-                <span>Explore All Websites</span>
+                <span>Explore All {websites.length} Websites</span>
                 <ArrowDownRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href={resolveInternalHref('/services/', currentRoute)}
+                onClick={(e) => onNavigate?.('/services/', e)}
+                className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white/90 dark:bg-[#0c121e]/90 tech-surface hover:border-[#94a3b8] dark:hover:border-[#334155] text-[#0f172a] dark:text-[#f1f5f9] text-[13.5px] font-semibold transition-colors"
+              >
+                <span>Browse {servicesCatalog.length} Services</span>
               </a>
 
               <a
@@ -94,7 +118,10 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
                 <div className="relative h-20 w-full overflow-hidden border-b border-[#dbe3ee] dark:border-[#1c273b] bg-[#070b14]">
                   <img
                     src={adminProfile.headerImage}
-                    alt={`${adminProfile.siteName} banner`}
+                    alt={`${adminProfile.siteName} architectural cover banner`}
+                    width={480}
+                    height={80}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover opacity-80"
                   />
@@ -105,8 +132,11 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
                 <div className="flex items-center gap-4 pb-5 border-b border-[#dbe3ee] dark:border-[#1c273b]">
                   <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#2563eb]/80 dark:border-[#38bdf8]/80 bg-[#070b14] shrink-0 flex items-center justify-center text-white font-display font-bold text-lg">
                     <img
-                      src={adminProfile.avatarUrl}
-                      alt={adminProfile.avatarAltText || adminProfile.siteName}
+                      src={avatarSrc}
+                      alt={adminProfile.avatarAltText || `${adminProfile.siteName} official profile portrait`}
+                      width={64}
+                      height={64}
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
@@ -154,7 +184,8 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
                   <div className="pt-3 flex items-center justify-between gap-4">
                     <span className="text-[#64748b] dark:text-[#94a3b8]">Availability</span>
                     <a
-                      href="#contact-section"
+                      href={resolveInternalHref('/contact/', currentRoute)}
+                      onClick={(e) => onNavigate?.('/contact/', e)}
                       className="font-medium text-[#2563eb] dark:text-[#38bdf8] hover:underline underline-offset-4 text-right"
                     >
                       Remote &amp; Contract
@@ -179,7 +210,7 @@ export const Hero: React.FC<HeroProps> = ({ darkMode, onToggleDarkMode }) => {
 
           <div className="p-4 sm:p-5 bg-white dark:bg-[#0c121e]">
             <div className="font-display text-lg sm:text-2xl font-bold text-[#0f172a] dark:text-white tabular-nums truncate">
-              {adminProfile.languages?.[0]?.name || 'English'} · {adminProfile.languages?.[0]?.level || 'Proficient'}
+              {servicesCatalog.length} Services
             </div>
             <div className="text-[12px] sm:text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5 truncate">
               {adminProfile.certification}

@@ -9,13 +9,23 @@ import {
 } from 'lucide-react';
 import { useStudio, type CatalogServiceItem } from '../context/StudioContext';
 import { SERVICES_PORTAL_URL } from '../data/servicesCatalog';
+import { DATA_LAST_UPDATED_ISO, DATA_LAST_UPDATED_LABEL } from '../data/siteFacts';
+import { resolveInternalHref } from '../utils/sitePaths';
 import { DisplayAdBanner } from './DisplayAdBanner';
 import { SponsorAdSlot } from './SponsorAdSlot';
 
 type CategoryFilter = 'All' | CatalogServiceItem['category'];
 type CurrencyMode = 'USD' | 'BDT';
 
-export const ServicesCatalogSection: React.FC = () => {
+interface ServicesCatalogSectionProps {
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export const ServicesCatalogSection: React.FC<ServicesCatalogSectionProps> = ({
+  currentRoute = '/',
+  onNavigate,
+}) => {
   const { adminProfile, servicesCatalog, servicesPortalStatus } = useStudio();
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
   const [currency, setCurrency] = useState<CurrencyMode>('USD');
@@ -97,7 +107,17 @@ export const ServicesCatalogSection: React.FC = () => {
               <span aria-hidden="true">·</span>
               <span>{portalLatencyText}</span>
               <span aria-hidden="true">·</span>
-              <span>Direct Scope &amp; Revision Guarantee</span>
+              <span>
+                Last updated <time dateTime={DATA_LAST_UPDATED_ISO}>{DATA_LAST_UPDATED_LABEL}</time>
+              </span>
+              <span aria-hidden="true">·</span>
+              <a
+                href={resolveInternalHref('/services/', currentRoute)}
+                onClick={(e) => onNavigate?.('/services/', e)}
+                className="text-[#2563eb] dark:text-[#38bdf8] hover:underline"
+              >
+                Full Services Directory
+              </a>
             </div>
           </div>
 
@@ -252,13 +272,20 @@ export const ServicesCatalogSection: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={resolveInternalHref(`/services/${svc.slug}/`, currentRoute)}
+                        onClick={(e) => onNavigate?.(`/services/${svc.slug}/`, e)}
+                        className="flex-1 whitespace-nowrap inline-flex items-center justify-center px-3 py-2 min-h-[42px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-[#f4f7fb] dark:bg-[#070b14] hover:border-[#2563eb] dark:hover:border-[#38bdf8] text-[12.5px] font-semibold text-[#0f172a] dark:text-[#f1f5f9] transition-colors"
+                      >
+                        Scope &amp; FAQ
+                      </a>
                       <button
                         type="button"
                         onClick={() => setActiveServiceModal(svc)}
-                        className="flex-1 whitespace-nowrap px-3 py-2 min-h-[42px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-[#f4f7fb] dark:bg-[#070b14] hover:border-[#94a3b8] dark:hover:border-[#334155] text-[12.5px] font-semibold text-[#0f172a] dark:text-[#f1f5f9] transition-colors cursor-pointer"
+                        className="whitespace-nowrap px-3 py-2 min-h-[42px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] hover:border-[#94a3b8] dark:hover:border-[#334155] text-[12.5px] font-semibold text-[#475569] dark:text-[#94a3b8] transition-colors cursor-pointer"
                       >
-                        View Scope
+                        Quick View
                       </button>
                       <a
                         href={requestUrl}

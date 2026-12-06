@@ -2,8 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { Briefcase, Calendar, CheckCircle2, ExternalLink, Globe, MessageSquare, Send } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { SponsorAdSlot } from './SponsorAdSlot';
+import { resolveApiUrl } from '../utils/sitePaths';
 
-export const ContactSection: React.FC = () => {
+interface ContactSectionProps {
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  currentRoute = '/',
+  onNavigate,
+}) => {
   const { adminProfile, servicesCatalog, selectedInquiryTopic, setSelectedInquiryTopic } = useStudio();
   const topicOptions = Array.from(
     new Set([
@@ -36,7 +45,7 @@ export const ContactSection: React.FC = () => {
     setSubmitting(true);
 
     try {
-      const res = await fetch('./api/inquiries', {
+      const res = await fetch(resolveApiUrl('api/inquiries'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, topic, message }),
@@ -328,6 +337,8 @@ export const ContactSection: React.FC = () => {
             ids={['sponsor-9912130', 'sponsor-11242742']}
             heading="Community Aid & Infrastructure Partners"
             placement="contact_partner_slot"
+            currentRoute={currentRoute}
+            onNavigate={onNavigate}
           />
         </div>
       </div>

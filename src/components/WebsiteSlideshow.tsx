@@ -13,9 +13,18 @@ import {
 } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { resolveWebsiteImage } from '../data/mediaAssets';
+import { resolveInternalHref } from '../utils/sitePaths';
 import { SponsorAdSlot } from './SponsorAdSlot';
 
-export const WebsiteSlideshow: React.FC = () => {
+interface WebsiteSlideshowProps {
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export const WebsiteSlideshow: React.FC<WebsiteSlideshowProps> = ({
+  currentRoute = '/',
+  onNavigate,
+}) => {
   const { websites, hubState, upstreamStatus, isSyncing, sseConnected, syncWebsites } = useStudio();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -139,7 +148,11 @@ export const WebsiteSlideshow: React.FC = () => {
             >
               <img
                 src={resolveWebsiteImage(activeSite.imageKey)}
-                alt={`${activeSite.name} preview`}
+                alt={`${activeSite.name} — ${activeSite.category} preview`}
+                width={1376}
+                height={768}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -278,7 +291,15 @@ export const WebsiteSlideshow: React.FC = () => {
               </h3>
             </div>
             <p className="text-[13px] text-[#64748b] dark:text-[#94a3b8]">
-              Architecture summaries, core features, and live endpoint details for every listed site.
+              Architecture summaries, core features, and{' '}
+              <a
+                href={resolveInternalHref('/websites/', currentRoute)}
+                onClick={(e) => onNavigate?.('/websites/', e)}
+                className="font-semibold text-[#2563eb] dark:text-[#38bdf8] hover:underline"
+              >
+                full directory index
+              </a>
+              .
             </p>
           </div>
 
@@ -382,16 +403,28 @@ export const WebsiteSlideshow: React.FC = () => {
 
                   {/* Card Actions */}
                   <div className="pt-4 border-t border-[#dbe3ee] dark:border-[#1c273b] flex flex-wrap items-center justify-between gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveIndex(idx);
-                        document.getElementById('websites-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      className="px-3.5 py-2 min-h-[40px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] hover:border-[#94a3b8] dark:hover:border-[#334155] text-[12.5px] font-semibold text-[#0f172a] dark:text-[#f1f5f9] transition-colors cursor-pointer"
-                    >
-                      {isSelected ? 'Focused in Stage' : 'Preview in Stage'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveIndex(idx);
+                          document.getElementById('websites-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className="px-3.5 py-2 min-h-[40px] rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] hover:border-[#94a3b8] dark:hover:border-[#334155] text-[12.5px] font-semibold text-[#0f172a] dark:text-[#f1f5f9] transition-colors cursor-pointer"
+                      >
+                        {isSelected ? 'Focused in Stage' : 'Preview in Stage'}
+                      </button>
+
+                      {site.slug && (
+                        <a
+                          href={resolveInternalHref(`/websites/${site.slug}/`, currentRoute)}
+                          onClick={(e) => onNavigate?.(`/websites/${site.slug}/`, e)}
+                          className="px-3.5 py-2 min-h-[40px] inline-flex items-center rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#070b14] hover:border-[#2563eb] dark:hover:border-[#38bdf8] text-[12.5px] font-semibold text-[#2563eb] dark:text-[#38bdf8] transition-colors"
+                        >
+                          Dossier Page
+                        </a>
+                      )}
+                    </div>
 
                     <a
                       href={site.url}

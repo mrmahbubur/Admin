@@ -11,41 +11,49 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>M R S — Redirecting</title>
+    <meta name="robots" content="noindex, follow" />
+    <title>M R S — Page Redirect</title>
     <script>
       (function () {
         var path = window.location.pathname;
         var lower = path.toLowerCase();
-        var section = '';
-        if (lower.indexOf('websites') !== -1) section = '#websites-section';
-        else if (lower.indexOf('services') !== -1) section = '#services-section';
-        else if (lower.indexOf('credentials') !== -1 || lower.indexOf('about') !== -1) section = '#about-section';
-        else if (lower.indexOf('skills') !== -1) section = '#skills-section';
-        else if (lower.indexOf('sponsors') !== -1) section = '#sponsors-section';
-        else if (lower.indexOf('contact') !== -1) section = '#contact-section';
-        else if (lower.indexOf('privacy') !== -1) section = '#privacy';
-        else if (lower.indexOf('terms') !== -1) section = '#terms';
+        var subroute = '';
+        if (lower.indexOf('websites') !== -1) subroute = 'websites/';
+        else if (lower.indexOf('services') !== -1) subroute = 'services/';
+        else if (lower.indexOf('guides') !== -1) subroute = 'guides/';
+        else if (lower.indexOf('disclosure') !== -1 || lower.indexOf('affiliate') !== -1) subroute = 'disclosure/';
+        else if (lower.indexOf('credentials') !== -1 || lower.indexOf('about') !== -1) subroute = 'about/';
+        else if (lower.indexOf('skills') !== -1) subroute = '#skills-section';
+        else if (lower.indexOf('sponsors') !== -1) subroute = '#sponsors-section';
+        else if (lower.indexOf('contact') !== -1) subroute = 'contact/';
+        else if (lower.indexOf('privacy') !== -1) subroute = 'privacy/';
+        else if (lower.indexOf('terms') !== -1) subroute = 'terms/';
 
         var segments = path.split('/').filter(Boolean);
         if (segments.length >= 1) {
           var candidate = '/' + segments[0] + '/';
           fetch(candidate + 'index.html', { method: 'HEAD' })
             .then(function (r) {
-              var target = r.ok ? candidate : '/';
-              if (path !== target) {
-                window.location.replace(target + section);
+              var baseTarget = r.ok ? candidate : '/';
+              var dest = baseTarget + subroute;
+              if (path !== dest) {
+                window.location.replace(dest);
               }
             })
             .catch(function () {
-              window.location.replace('/' + section);
+              window.location.replace('/' + subroute);
             });
         } else {
-          window.location.replace('/' + section);
+          window.location.replace('/' + subroute);
         }
       })();
     </script>
   </head>
-  <body style="background:#06090f;color:#f1f5f9;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
-    <p>Redirecting to <a href="./" style="color:#3b82f6;">M R S</a>...</p>
+  <body style="background:#06090f;color:#f1f5f9;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;">
+    <div>
+      <h1 style="font-size:1.5rem;margin-bottom:8px;">M R S — Directory Redirect</h1>
+      <p style="opacity:0.8;margin-bottom:16px;">Looking up the requested page inside the M R S hub.</p>
+      <a href="/Admin/" style="color:#60a5fa;font-weight:600;text-decoration:none;">Return to M R S Home</a>
+    </div>
   </body>
 </html>

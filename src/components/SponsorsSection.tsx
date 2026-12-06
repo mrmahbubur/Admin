@@ -4,6 +4,8 @@ import { SPONSOR_ADS_LINKS } from '../data/sponsorsData';
 import type { SponsorAdLink } from '../types';
 import { DisplayAdBanner } from './DisplayAdBanner';
 import { trackAdClick } from '../utils/adAnalytics';
+import { AFFILIATE_DISCLOSURE_SHORT } from '../data/siteFacts';
+import { resolveInternalHref } from '../utils/sitePaths';
 
 type SponsorCategoryFilter = 'All' | SponsorAdLink['category'];
 
@@ -16,7 +18,15 @@ const SPONSOR_CATEGORIES: SponsorCategoryFilter[] = [
   'Community',
 ];
 
-export const SponsorsSection: React.FC = () => {
+interface SponsorsSectionProps {
+  currentRoute?: string;
+  onNavigate?: (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export const SponsorsSection: React.FC<SponsorsSectionProps> = ({
+  currentRoute = '/',
+  onNavigate,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<SponsorCategoryFilter>('All');
 
   const filteredSponsors = useMemo(() => {
@@ -152,7 +162,7 @@ export const SponsorsSection: React.FC = () => {
                 key={sponsor.id}
                 href={sponsor.url}
                 target="_blank"
-                rel="noopener noreferrer sponsored nofollow"
+                rel="sponsored noopener noreferrer"
                 onClick={() =>
                   trackAdClick({
                     adId: sponsor.id,
@@ -199,9 +209,19 @@ export const SponsorsSection: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#64748b] dark:text-[#94a3b8] pt-1">
-          <span>All partner and affiliate placements open externally in a new tab with sponsored attributes.</span>
+          <span>
+            {AFFILIATE_DISCLOSURE_SHORT}{' '}
+            <a
+              href={resolveInternalHref('/disclosure/', currentRoute)}
+              onClick={(e) => onNavigate?.('/disclosure/', e)}
+              className="font-semibold text-[#2563eb] dark:text-[#38bdf8] hover:underline"
+            >
+              Read Affiliate Disclosure
+            </a>
+          </span>
           <a
-            href="#contact-section"
+            href={resolveInternalHref('/contact/', currentRoute)}
+            onClick={(e) => onNavigate?.('/contact/', e)}
             className="inline-flex items-center gap-1 font-medium text-[#2563eb] dark:text-[#38bdf8] hover:underline"
           >
             <span>Sponsorship Inquiries</span>

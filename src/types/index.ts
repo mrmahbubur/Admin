@@ -6,6 +6,7 @@ export interface WebsitePostPreview {
 
 export interface EcosystemWebsite {
   id: string;
+  slug?: string;
   name: string;
   url: string;
   domain: string;

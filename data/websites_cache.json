@@ -6,10 +6,10 @@
     "connected": true,
     "sseActive": true,
     "healthStatus": "ok",
-    "lastSyncedAt": "2026-12-06T11:46:17.771Z",
+    "lastSyncedAt": "2026-12-06T12:16:16.151Z",
     "rssItems": [],
     "authenticated": true,
-    "rateLimitRemaining": 959
+    "rateLimitRemaining": 709
   },
   "adminProfile": {
     "siteName": "M R S",
@@ -296,11 +296,11 @@
       "description": "Automate. Deliver. Grow. Browse professional technical and digital solutions, request quotes, Client ID & PIN portal access, and SLA-backed delivery.",
       "imageKey": "admin",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.251Z",
+      "lastChecked": "2026-12-06T12:16:16.372Z",
       "isCore": true,
       "latestPosts": [],
       "badge": "SERVICES",
-      "overview": "Dedicated digital services storefront and client operations portal of M R S. Features 12 specialized technical, web management, writing, design, and administrative services (S-MRS-01 to S-MRS-12) plus IPTV VIP Pass subscriptions (S-IPTV-01), with dedicated direct request endpoints (/request/:id), structured scope definitions, and transparent USD and BDT rates.",
+      "overview": "Dedicated digital services storefront and client operations portal of M R S. Features 12 specialized technical, web management, writing, design, and administrative services plus IPTV VIP Pass subscriptions (13 total services), with dedicated direct request endpoints (/request/:id), structured scope definitions, and transparent USD and BDT rates.",
       "features": [
         "Direct per-service request intake pages (/request/:id) and catalog browsing",
         "12 technical, CMS, AI, and admin services plus M R S IPTV VIP Pass plans",
@@ -315,8 +315,9 @@
       ],
       "audience": "Businesses, founders, and individuals commissioning remote IT, web, AI, or administrative solutions.",
       "httpCode": 200,
-      "latencyMs": 480,
-      "liveTitle": "M R S — Professional Automation & Digital Services"
+      "latencyMs": 219,
+      "liveTitle": "M R S — Professional Automation & Digital Services",
+      "slug": "all-services"
     },
     {
       "id": "proj-3-iptv-web",
@@ -342,12 +343,13 @@
       "audience": "Viewers streaming live sports, cinema, and international TV feeds directly from desktop, mobile, or Smart TV.",
       "imageKey": "flagship",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.083Z",
+      "lastChecked": "2026-12-06T12:16:16.478Z",
       "isCore": true,
       "latestPosts": [],
       "httpCode": 200,
-      "latencyMs": 293,
-      "liveTitle": "M R S IPTV"
+      "latencyMs": 324,
+      "liveTitle": "M R S IPTV",
+      "slug": "iptv-web"
     },
     {
       "id": "site-profile-067f4942",
@@ -374,12 +376,13 @@
       "imageKey": "admin",
       "hasProfileDescription": true,
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.173Z",
+      "lastChecked": "2026-12-06T12:16:16.325Z",
       "isCore": true,
       "latestPosts": [],
       "httpCode": 200,
-      "latencyMs": 347,
-      "liveTitle": "Camellia Shop | Workspace Tech, Hardware & Partner Catalog"
+      "latencyMs": 165,
+      "liveTitle": "Camellia Shop | Workspace Tech, Hardware & Partner Catalog",
+      "slug": "camellia-shop"
     },
     {
       "id": "site-profile-f58418d3",
@@ -390,7 +393,7 @@
       "description": "M R S Charity Foundation — Poverty Ends With Us. Supporting rural child education, classroom meals, healthcare, clean water, and emergency relief through 100% free sponsor-backed giving.",
       "imageKey": "charity",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.155Z",
+      "lastChecked": "2026-12-06T12:16:16.315Z",
       "isCore": true,
       "latestPosts": [],
       "badge": "CHARITY",
@@ -409,8 +412,9 @@
       ],
       "audience": "Global visitors contributing free clicks to fund education, nutrition, healthcare, and crisis relief.",
       "httpCode": 200,
-      "latencyMs": 334,
-      "liveTitle": "M R S Charity Foundation – Poverty Ends With Us"
+      "latencyMs": 157,
+      "liveTitle": "M R S Charity Foundation – Poverty Ends With Us",
+      "slug": "charity-project"
     },
     {
       "id": "site-profile-a7b60340",
@@ -421,7 +425,7 @@
       "description": "Official MRS App Store owned by M R S — direct Android APK, Smart TV, and Windows (.exe, .msi, .msix, .zip) downloads with SHA-256 verification and real user reviews.",
       "imageKey": "tech",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.175Z",
+      "lastChecked": "2026-12-06T12:16:16.314Z",
       "isCore": true,
       "latestPosts": [],
       "badge": "APPS STORE",
@@ -440,8 +444,9 @@
       ],
       "audience": "Android phone, Smart TV, Firestick, and Windows desktop users downloading verified official software builds.",
       "httpCode": 200,
-      "latencyMs": 385,
-      "liveTitle": "MRS App Store"
+      "latencyMs": 154,
+      "liveTitle": "MRS App Store",
+      "slug": "apps-store"
     },
     {
       "id": "site-profile-11431945",
@@ -452,7 +457,7 @@
       "description": "Camellia AI, the interactive assistant of M R S — multi-provider SSE streaming across Gemini, Anthropic, and OpenRouter with live search grounding, math, code, and voice.",
       "imageKey": "tech",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.168Z",
+      "lastChecked": "2026-12-06T12:16:16.314Z",
       "isCore": true,
       "latestPosts": [],
       "badge": "AI TOOL",
@@ -471,8 +476,9 @@
       ],
       "audience": "Engineers, researchers, writers, and problem-solvers using grounded multi-model AI workflows.",
       "httpCode": 200,
-      "latencyMs": 314,
-      "liveTitle": "Camellia AI — Assistant of M R S"
+      "latencyMs": 150,
+      "liveTitle": "Camellia AI — Assistant of M R S",
+      "slug": "camellia-ai"
     },
     {
       "id": "site-profile-d8f3fd0c",
@@ -483,7 +489,7 @@
       "description": "Official M R S hub & live websites showcase. Available for Remote IT Support, Virtual Assistance & Administrative Work, Web Management, and Technical Documentation.",
       "imageKey": "admin",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.173Z",
+      "lastChecked": "2026-12-06T12:16:16.302Z",
       "isCore": true,
       "latestPosts": [],
       "badge": "ADMIN HUB",
@@ -502,8 +508,9 @@
       ],
       "audience": "Clients, organizations, and partners exploring M R S credentials, live sites, and remote services.",
       "httpCode": 200,
-      "latencyMs": 372,
-      "liveTitle": "M R S — Remote IT Support, Virtual Assistance & Digital Operations"
+      "latencyMs": 142,
+      "liveTitle": "M R S — Remote IT Support, Virtual Assistance & Digital Operations",
+      "slug": "admin-hub"
     },
     {
       "id": "proj-6-ai-assistant",
@@ -529,12 +536,13 @@
       "audience": "Hiring managers, remote clients, and partners seeking an interactive narrated introduction to M R S.",
       "imageKey": "flagship",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.250Z",
+      "lastChecked": "2026-12-06T12:16:16.386Z",
       "isCore": true,
       "latestPosts": [],
       "httpCode": 200,
-      "latencyMs": 466,
-      "liveTitle": "M R S Portfolio – IT Support & Web Concierge"
+      "latencyMs": 223,
+      "liveTitle": "M R S Portfolio – IT Support & Web Concierge",
+      "slug": "ai-portfolio"
     },
     {
       "id": "site-profile-b920a517",
@@ -547,7 +555,7 @@
       "hasProfileDescription": true,
       "imageKey": "tech",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.173Z",
+      "lastChecked": "2026-12-06T12:16:16.324Z",
       "isCore": true,
       "latestPosts": [],
       "overview": "Production-grade private communication network designed around client-side zero-exposure cryptography. Generates and stores ECDH P-256 keypairs and AES-256-GCM encryption keys strictly on the user’s device, supporting end-to-end encrypted text messaging, authenticated private file sharing, WebRTC audio/video calling, and Secret Code account recovery.",
@@ -565,8 +573,9 @@
       ],
       "audience": "Individuals and distributed teams needing confidential, device-key protected messaging and calls.",
       "httpCode": 200,
-      "latencyMs": 365,
-      "liveTitle": "M R S — Private Communication Network"
+      "latencyMs": 156,
+      "liveTitle": "M R S — Private Communication Network",
+      "slug": "private-cn"
     },
     {
       "id": "site-profile-249a875d",
@@ -579,7 +588,7 @@
       "hasProfileDescription": false,
       "imageKey": "tech",
       "status": "online",
-      "lastChecked": "2026-12-06T11:46:18.174Z",
+      "lastChecked": "2026-12-06T12:16:16.299Z",
       "isCore": true,
       "latestPosts": [],
       "overview": "Automated editorial publication by M R S that continuously monitors connected web properties, GitHub commits, APK builds, and ecosystem launches. Generates grounded technical dispatches with bespoke 1280×720 article thumbnails and exposes a live RSS 2.0 XML feed (/rss.xml) for syndication.",
@@ -597,8 +606,9 @@
       ],
       "audience": "Developers, followers, and subscribers tracking live releases and updates across M R S properties.",
       "httpCode": 200,
-      "latencyMs": 379,
-      "liveTitle": "M R S Auto Blog – Automated Website Updates & Innovation Dispatches"
+      "latencyMs": 135,
+      "liveTitle": "M R S Auto Blog – Website Updates & Tech Dispatches",
+      "slug": "auto-blog"
     }
   ],
   "servicesCatalog": [
@@ -1115,11 +1125,11 @@
     "url": "https://mrs-services.ai.studio/",
     "status": "online",
     "httpCode": 200,
-    "latencyMs": 466,
-    "lastChecked": "2026-12-06T11:46:18.254Z"
+    "latencyMs": 111,
+    "lastChecked": "2026-12-06T12:16:16.274Z"
   },
-  "lastUpdated": "2026-12-06T11:46:18.255Z",
-  "syncCycle": 4,
+  "lastUpdated": "2026-12-06T12:16:16.478Z",
+  "syncCycle": 1,
   "yearlySystem": {
     "currentYear": 2026,
     "establishedYear": 2018,

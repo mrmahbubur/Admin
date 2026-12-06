@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { WebsiteSlideshow } from './components/WebsiteSlideshow';
@@ -7,8 +7,16 @@ import { AboutCredentials } from './components/AboutCredentials';
 import { SkillsSection } from './components/SkillsSection';
 import { SponsorsSection } from './components/SponsorsSection';
 import { ContactSection } from './components/ContactSection';
+import { SubPagesView } from './components/SubPagesView';
 import { Footer } from './components/Footer';
 import { StudioProvider, useStudio } from './context/StudioContext';
+import { getPageMeta } from './utils/pageMeta';
+import {
+  getRouteDepth,
+  normalizeRoutePath,
+  readInitialRoutePath,
+  resolveInternalHref,
+} from './utils/sitePaths';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -62,9 +70,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   }
 }
 
-function MainLayout() {
+interface MainLayoutProps {
+  initialRoute?: string;
+}
+
+function MainLayout({ initialRoute }: MainLayoutProps) {
   const { adminProfile } = useStudio();
+  const [currentRoute, setCurrentRoute] = useState<string>(() =>
+    initialRoute ? normalizeRoutePath(initialRoute) : readInitialRoutePath()
+  );
+
   const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
     try {
       const saved = localStorage.getItem('mrs_tech_theme_mode');
       if (saved === 'light') return false;
@@ -76,23 +93,55 @@ function MainLayout() {
   });
 
   useEffect(() => {
-    const exactSiteName = adminProfile.siteName || 'M R S';
-    const roleSubtitle = adminProfile.roleTitle || 'Remote IT Support, Virtual Assistance & Digital Operations';
-    const nextTitle = `${exactSiteName} — ${roleSubtitle}`;
-    document.title = nextTitle;
+    const handlePopState = () => {
+      setCurrentRoute(normalizeRoutePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', nextTitle);
+  const handleNavigate = useCallback(
+    (targetRoute: string, e?: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        e.preventDefault();
+      }
+      const nextNorm = normalizeRoutePath(targetRoute);
+      const href = resolveInternalHref(nextNorm, currentRoute);
+      try {
+        window.history.pushState({ route: nextNorm }, '', href);
+      } catch {
+        // Fallback if pushState is restricted
+      }
+      setCurrentRoute(nextNorm);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [currentRoute]
+  );
 
-    const ogSiteName = document.querySelector('meta[property="og:site_name"]');
-    if (ogSiteName) ogSiteName.setAttribute('content', exactSiteName);
+  useEffect(() => {
+    const meta = getPageMeta(currentRoute);
+    document.title = meta.title;
+    document.documentElement.dataset.mrsRoute = meta.route;
+    document.documentElement.dataset.mrsDepth = String(getRouteDepth(meta.route));
 
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitle) twitterTitle.setAttribute('content', nextTitle);
+    const setMetaTag = (selector: string, attr: 'content' | 'href', val: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, val);
+    };
 
-    const authorMeta = document.querySelector('meta[name="author"]');
-    if (authorMeta) authorMeta.setAttribute('content', exactSiteName);
-  }, [adminProfile.siteName, adminProfile.roleTitle]);
+    setMetaTag('meta[name="description"]', 'content', meta.description);
+    setMetaTag('meta[property="og:title"]', 'content', meta.title);
+    setMetaTag('meta[property="og:description"]', 'content', meta.description);
+    setMetaTag('meta[property="og:type"]', 'content', meta.ogType);
+    setMetaTag('meta[property="og:url"]', 'content', meta.canonicalUrl);
+    setMetaTag('meta[property="og:site_name"]', 'content', adminProfile.siteName || 'M R S');
+    setMetaTag('meta[name="twitter:title"]', 'content', meta.title);
+    setMetaTag('meta[name="twitter:description"]', 'content', meta.description);
+    setMetaTag('link[rel="canonical"]', 'href', meta.canonicalUrl);
+  }, [currentRoute, adminProfile.siteName]);
 
   useEffect(() => {
     if (darkMode) {
@@ -118,30 +167,48 @@ function MainLayout() {
     });
   };
 
+  const isHomepage = currentRoute === '/';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f7fb] dark:bg-[#070b14] text-[#0f172a] dark:text-[#f1f5f9] transition-colors duration-200">
-      <Navbar />
+      <Navbar currentRoute={currentRoute} onNavigate={handleNavigate} />
 
       <main className="flex-1">
-        <Hero darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />
-        <WebsiteSlideshow />
-        <ServicesCatalogSection />
-        <AboutCredentials />
-        <SkillsSection />
-        <SponsorsSection />
-        <ContactSection />
+        {isHomepage ? (
+          <>
+            <Hero
+              darkMode={darkMode}
+              onToggleDarkMode={toggleDarkMode}
+              currentRoute={currentRoute}
+              onNavigate={handleNavigate}
+            />
+            <WebsiteSlideshow currentRoute={currentRoute} onNavigate={handleNavigate} />
+            <ServicesCatalogSection currentRoute={currentRoute} onNavigate={handleNavigate} />
+            <AboutCredentials currentRoute={currentRoute} onNavigate={handleNavigate} />
+            <SkillsSection />
+            <SponsorsSection currentRoute={currentRoute} onNavigate={handleNavigate} />
+            <ContactSection currentRoute={currentRoute} onNavigate={handleNavigate} />
+          </>
+        ) : (
+          <SubPagesView route={currentRoute} onNavigate={handleNavigate} />
+        )}
       </main>
 
-      <Footer darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />
+      <Footer
+        darkMode={darkMode}
+        onToggleDarkMode={toggleDarkMode}
+        currentRoute={currentRoute}
+        onNavigate={handleNavigate}
+      />
     </div>
   );
 }
 
-export default function App() {
+export default function App({ initialRoute }: { initialRoute?: string } = {}) {
   return (
     <ErrorBoundary>
       <StudioProvider>
-        <MainLayout />
+        <MainLayout initialRoute={initialRoute} />
       </StudioProvider>
     </ErrorBoundary>
   );

@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export default defineConfig(() => {
+export default defineConfig(({ isSsrBuild }) => {
   return {
     base: './',
     plugins: [react(), tailwindcss()],
@@ -20,22 +20,24 @@ export default defineConfig(() => {
       outDir: 'dist',
       emptyOutDir: true,
       sourcemap: false,
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
-              return 'vendor-react';
-            }
-            if (id.includes('node_modules/motion')) {
-              return 'vendor-motion';
-            }
-            if (id.includes('node_modules/lucide-react')) {
-              return 'vendor-icons';
-            }
-            return undefined;
+      rollupOptions: isSsrBuild
+        ? undefined
+        : {
+            output: {
+              manualChunks(id) {
+                if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+                  return 'vendor-react';
+                }
+                if (id.includes('node_modules/motion')) {
+                  return 'vendor-motion';
+                }
+                if (id.includes('node_modules/lucide-react')) {
+                  return 'vendor-icons';
+                }
+                return undefined;
+              },
+            },
           },
-        },
-      },
     },
     server: {
       hmr: false,

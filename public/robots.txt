@@ -1,6 +1,22 @@
+# M R S Robots Policy
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /data/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
 
 Sitemap: https://mrmahbubur.github.io/Admin/sitemap.xml
