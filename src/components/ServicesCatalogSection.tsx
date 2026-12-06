@@ -341,11 +341,16 @@ export const ServicesCatalogSection: React.FC = () => {
           </div>
         </div>
 
-        <DisplayAdBanner adId="aliexpress-leaderboard-logo" variant="leaderboard" />
+        <DisplayAdBanner
+          adId="aliexpress-leaderboard-logo"
+          variant="leaderboard"
+          placement="services_leaderboard"
+        />
 
         <SponsorAdSlot
           ids={['sponsor-11683560', 'sponsor-11242067']}
           heading="Recommended Productivity & Security Partners"
+          placement="services_partner_slot"
         />
       </div>
 

@@ -262,6 +262,7 @@ export const WebsiteSlideshow: React.FC = () => {
         <SponsorAdSlot
           ids={['sponsor-11226634', 'sponsor-11242069']}
           heading="Featured Streaming & Software Partners"
+          placement="websites_partner_slot"
         />
 
         {/* Complete Sites Information, Details & Explanations Directory */}

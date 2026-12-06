@@ -1,23 +1,65 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SPONSOR_ADS_LINKS } from '../data/sponsorsData';
+import { trackAdClick, trackAdImpression } from '../utils/adAnalytics';
 
 interface SponsorAdSlotProps {
   ids: string[];
   heading?: string;
   compact?: boolean;
+  placement?: string;
 }
 
 export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
   ids,
   heading = 'Sponsored Partners',
   compact = false,
+  placement = 'inline_partner_slot',
 }) => {
   const slots = SPONSOR_ADS_LINKS.filter((item) => ids.includes(item.id));
+  const containerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (slots.length === 0) return;
+    const node = containerRef.current;
+
+    const recordAll = () => {
+      slots.forEach((sponsor) => {
+        trackAdImpression({
+          adId: sponsor.id,
+          advertiser: sponsor.category,
+          title: sponsor.title,
+          placement,
+          format: 'sponsor_slot',
+          url: sponsor.url,
+        });
+      });
+    };
+
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      recordAll();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          recordAll();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [slots, placement]);
+
   if (slots.length === 0) return null;
 
   return (
     <aside
+      ref={containerRef}
       aria-label={heading}
       className="rounded-2xl border border-[#dbe3ee] dark:border-[#1c273b] bg-[#f4f7fb]/80 dark:bg-[#0c121e] tech-surface overflow-hidden"
     >
@@ -44,6 +86,16 @@ export const SponsorAdSlot: React.FC<SponsorAdSlotProps> = ({
             href={sponsor.url}
             target="_blank"
             rel="noopener noreferrer sponsored nofollow"
+            onClick={() =>
+              trackAdClick({
+                adId: sponsor.id,
+                advertiser: sponsor.category,
+                title: sponsor.title,
+                placement,
+                format: 'sponsor_slot',
+                url: sponsor.url,
+              })
+            }
             className={`group flex items-center justify-between gap-4 ${
               compact ? 'p-4' : 'p-4 sm:p-5'
             } bg-white/70 dark:bg-[#0c121e] hover:bg-white dark:hover:bg-[#11192a] transition-colors`}

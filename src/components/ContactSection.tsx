@@ -327,6 +327,7 @@ export const ContactSection: React.FC = () => {
           <SponsorAdSlot
             ids={['sponsor-9912130', 'sponsor-11242742']}
             heading="Community Aid & Infrastructure Partners"
+            placement="contact_partner_slot"
           />
         </div>
       </div>

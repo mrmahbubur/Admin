@@ -275,8 +275,16 @@ export const AboutCredentials: React.FC = () => {
               </div>
             </div>
 
-            <DisplayAdBanner adId="alibaba-rect-freeship" variant="sidebar-rectangle" />
-            <DisplayAdBanner adId="aliexpress-rect-seasonal" variant="sidebar-rectangle" />
+            <DisplayAdBanner
+              adId="alibaba-rect-freeship"
+              variant="sidebar-rectangle"
+              placement="credentials_sidebar"
+            />
+            <DisplayAdBanner
+              adId="alibaba-square-freeship"
+              variant="gallery-card"
+              placement="credentials_sidebar"
+            />
           </div>
         </div>
 
@@ -284,6 +292,7 @@ export const AboutCredentials: React.FC = () => {
           <SponsorAdSlot
             ids={['sponsor-11230440', 'sponsor-11242744']}
             heading="Workstation Hardware & Learning Partners"
+            placement="credentials_partner_slot"
           />
         </div>
       </div>

@@ -3,6 +3,7 @@ import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { SPONSOR_ADS_LINKS } from '../data/sponsorsData';
 import type { SponsorAdLink } from '../types';
 import { DisplayAdBanner } from './DisplayAdBanner';
+import { trackAdClick } from '../utils/adAnalytics';
 
 type SponsorCategoryFilter = 'All' | SponsorAdLink['category'];
 
@@ -44,38 +45,66 @@ export const SponsorsSection: React.FC = () => {
           </div>
 
           <div className="text-[12px] font-mono tabular-nums text-[#64748b] dark:text-[#94a3b8] shrink-0">
-            {filteredSponsors.length} of {SPONSOR_ADS_LINKS.length} Partner Links · External Offers
+            {filteredSponsors.length} of {SPONSOR_ADS_LINKS.length} Partner Links · Live Offers
           </div>
         </div>
 
         {/* Visual Marketplace Showcase */}
         <div className="space-y-6">
-          <DisplayAdBanner adId="alibaba-wide-20off" variant="feature-split" />
+          <DisplayAdBanner
+            adId="alibaba-wide-20off"
+            variant="feature-split"
+            placement="sponsors_feature_split"
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <DisplayAdBanner adId="alibaba-square-freeship" variant="gallery-card" />
-            <DisplayAdBanner adId="alibaba-portrait-weekly" variant="gallery-card" />
-            <DisplayAdBanner adId="aliexpress-portrait-seasonal" variant="gallery-card" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <DisplayAdBanner
+              adId="alibaba-square-freeship"
+              variant="gallery-card"
+              placement="sponsors_gallery"
+            />
+            <DisplayAdBanner
+              adId="alibaba-portrait-weekly"
+              variant="gallery-card"
+              placement="sponsors_gallery"
+            />
           </div>
 
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between gap-2 text-[12px] font-mono text-[#64748b] dark:text-[#94a3b8]">
               <span className="font-semibold text-[#0f172a] dark:text-white">Vertical Campaign Towers</span>
-              <span>Alibaba WW · AliExpress WW</span>
+              <span>Alibaba WW · 160×600 Live Placements</span>
             </div>
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 sm:pb-0 sm:grid sm:grid-cols-3 lg:grid-cols-5">
-              <DisplayAdBanner adId="alibaba-sky-weekly" variant="skyscraper-card" />
-              <DisplayAdBanner adId="alibaba-sky-homepage" variant="skyscraper-card" />
-              <DisplayAdBanner adId="aliexpress-sky-160" variant="skyscraper-card" />
-              <DisplayAdBanner adId="aliexpress-sky-120a" variant="skyscraper-card" />
-              <DisplayAdBanner adId="aliexpress-sky-120b" variant="skyscraper-card" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <DisplayAdBanner
+                adId="alibaba-sky-weekly"
+                variant="skyscraper-card"
+                placement="sponsors_tower"
+              />
+              <DisplayAdBanner
+                adId="alibaba-sky-homepage"
+                variant="skyscraper-card"
+                placement="sponsors_tower"
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <DisplayAdBanner adId="aliexpress-badge-234" variant="badge-card" />
-            <DisplayAdBanner adId="aliexpress-badge-216" variant="badge-card" />
-            <DisplayAdBanner adId="aliexpress-badge-120" variant="badge-card" />
+            <DisplayAdBanner
+              adId="aliexpress-badge-234"
+              variant="badge-card"
+              placement="sponsors_badge"
+            />
+            <DisplayAdBanner
+              adId="aliexpress-badge-216"
+              variant="badge-card"
+              placement="sponsors_badge"
+            />
+            <DisplayAdBanner
+              adId="aliexpress-badge-120"
+              variant="badge-card"
+              placement="sponsors_badge"
+            />
           </div>
         </div>
 
@@ -124,6 +153,16 @@ export const SponsorsSection: React.FC = () => {
                 href={sponsor.url}
                 target="_blank"
                 rel="noopener noreferrer sponsored nofollow"
+                onClick={() =>
+                  trackAdClick({
+                    adId: sponsor.id,
+                    advertiser: sponsor.category,
+                    title: sponsor.title,
+                    placement: 'sponsors_directory',
+                    format: 'sponsor_card',
+                    url: sponsor.url,
+                  })
+                }
                 className="group p-5 sm:p-6 rounded-2xl border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] tech-surface hover:border-[#2563eb] dark:hover:border-[#38bdf8] transition-colors flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">

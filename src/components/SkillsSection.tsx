@@ -148,11 +148,16 @@ export const SkillsSection: React.FC = () => {
           </div>
         )}
 
-        <DisplayAdBanner adId="aliexpress-compact-ofertas" variant="compact-banner" />
+        <DisplayAdBanner
+          adId="aliexpress-compact-ofertas"
+          variant="compact-banner"
+          placement="skills_compact"
+        />
 
         <SponsorAdSlot
           ids={['sponsor-11683565', 'sponsor-11242745']}
           heading="Global Delivery & Media Hub Partners"
+          placement="skills_partner_slot"
         />
       </div>
     </section>
