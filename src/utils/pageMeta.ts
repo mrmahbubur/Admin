@@ -18,9 +18,13 @@ export interface PageMetaPayload {
   canonicalUrl: string;
   ogType: 'website' | 'article';
   ogImage: string;
+  robots: string;
   h1: string;
   jsonLd: Record<string, unknown>[];
 }
+
+const DEFAULT_ROBOTS =
+  'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 function clampTitle(raw: string): string {
   const clean = raw.replace(/\s+/g, ' ').trim();
@@ -98,11 +102,13 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: SITE_IDENTITY.siteName,
       jsonLd: [
         {
           '@context': 'https://schema.org',
           ...baseOrganization,
+          foundingDate: String(SITE_IDENTITY.establishedYear),
         },
         {
           '@context': 'https://schema.org',
@@ -135,6 +141,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: `Official Websites Directory (${counts.websitesCount} Portals)`,
       jsonLd: [
         {
@@ -171,6 +178,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: `${spec.category} — ${domainKey}`,
       jsonLd: [
         {
@@ -190,6 +198,11 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
           url: canonicalUrl,
           image: ogImage,
           dateModified: DATA_LAST_UPDATED_ISO,
+          mainEntity: {
+            '@type': 'WebSite',
+            name: spec.category,
+            url: `https://${domainKey}`,
+          },
           isPartOf: { '@type': 'WebSite', name: SITE_IDENTITY.siteName, url: resolveAbsoluteUrl('/', siteBaseUrl) },
         },
       ],
@@ -209,6 +222,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: `M R S Services Catalog (${counts.totalServices} Services)`,
       jsonLd: [
         {
@@ -250,6 +264,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: `${catRoute.name} (${catServices.length} Services)`,
       jsonLd: [
         {
@@ -305,10 +320,18 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
         '@context': 'https://schema.org',
         '@type': 'Service',
         serviceType: svc.name,
+        category: svc.category,
         name: svc.name,
         description: svc.shortDescription,
-        provider: { '@type': 'Organization', name: SITE_IDENTITY.siteName, url: resolveAbsoluteUrl('/', siteBaseUrl) },
+        provider: {
+          '@type': 'Organization',
+          '@id': `${siteBaseUrl.replace(/\/$/, '')}/#organization`,
+          name: SITE_IDENTITY.siteName,
+          url: resolveAbsoluteUrl('/', siteBaseUrl),
+        },
         areaServed: 'Worldwide (Remote)',
+        termsOfService: resolveAbsoluteUrl('/terms/', siteBaseUrl),
+        mainEntityOfPage: canonicalUrl,
         url: canonicalUrl,
       },
     ];
@@ -330,6 +353,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: svc.name,
       jsonLd,
     };
@@ -348,6 +372,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: 'Guides & Technical Resources',
       jsonLd: [
         {
@@ -382,6 +407,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'article',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: GUIDE_TEMPLATE_SPEC.title,
       jsonLd: [
         {
@@ -421,6 +447,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: 'About M R S & Verified Credentials',
       jsonLd: [
         {
@@ -439,6 +466,11 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
           url: canonicalUrl,
           mainEntity: { '@id': `${siteBaseUrl.replace(/\/$/, '')}/#organization` },
         },
+        {
+          '@context': 'https://schema.org',
+          ...baseOrganization,
+          foundingDate: String(SITE_IDENTITY.establishedYear),
+        },
       ],
     };
   }
@@ -456,6 +488,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: 'Contact M R S',
       jsonLd: [
         {
@@ -472,6 +505,12 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
           name: 'Contact M R S',
           description,
           url: canonicalUrl,
+          mainEntity: {
+            '@id': `${siteBaseUrl.replace(/\/$/, '')}/#organization`,
+            '@type': 'Organization',
+            name: SITE_IDENTITY.siteName,
+            sameAs: [...ORGANIZATION_SAME_AS],
+          },
         },
       ],
     };
@@ -490,6 +529,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: 'Privacy Policy',
       jsonLd: [
         {
@@ -499,6 +539,14 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
             { '@type': 'ListItem', position: 1, name: 'Home', item: resolveAbsoluteUrl('/', siteBaseUrl) },
             { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: canonicalUrl },
           ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Privacy Policy — M R S',
+          description,
+          url: canonicalUrl,
+          dateModified: DATA_LAST_UPDATED_ISO,
         },
       ],
     };
@@ -517,6 +565,7 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
       canonicalUrl,
       ogType: 'website',
       ogImage,
+      robots: DEFAULT_ROBOTS,
       h1: 'Terms of Service',
       jsonLd: [
         {
@@ -527,33 +576,68 @@ export function getPageMeta(rawRoute: string, siteBaseUrl = DEFAULT_SITE_URL): P
             { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: canonicalUrl },
           ],
         },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Terms of Service — M R S',
+          description,
+          url: canonicalUrl,
+          dateModified: DATA_LAST_UPDATED_ISO,
+        },
       ],
     };
   }
 
-  // '/disclosure/'
-  const title = clampTitle('Affiliate & Advertising Disclosure — M R S');
-  const description = clampDescription(
-    `Transparency disclosure explaining how ${counts.totalPartnerPlacements} affiliate banners and sponsored partner links operate across M R S portals with rel="sponsored noopener".`,
-    'Independent recommendations.'
+  if (route === '/disclosure/') {
+    const title = clampTitle('Affiliate & Advertising Disclosure — M R S');
+    const description = clampDescription(
+      `Transparency disclosure explaining how ${counts.totalPartnerPlacements} affiliate banners and sponsored partner links operate across M R S portals with rel="sponsored noopener".`,
+      'Independent recommendations.'
+    );
+    return {
+      route: '/disclosure/',
+      title,
+      description,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage,
+      robots: DEFAULT_ROBOTS,
+      h1: 'Affiliate & Advertising Disclosure',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: resolveAbsoluteUrl('/', siteBaseUrl) },
+            { '@type': 'ListItem', position: 2, name: 'Affiliate Disclosure', item: canonicalUrl },
+          ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Affiliate & Advertising Disclosure — M R S',
+          description,
+          url: canonicalUrl,
+          dateModified: DATA_LAST_UPDATED_ISO,
+        },
+      ],
+    };
+  }
+
+  const notFoundTitle = clampTitle('Page Not Found (404) — M R S Hub');
+  const notFoundDesc = clampDescription(
+    'The requested page could not be found inside the M R S digital hub. Explore our websites directory, remote IT services, technical guides, or contact desk.',
+    'Return to M R S.'
   );
   return {
-    route: '/disclosure/',
-    title,
-    description,
-    canonicalUrl,
+    route,
+    title: notFoundTitle,
+    description: notFoundDesc,
+    canonicalUrl: resolveAbsoluteUrl('/', siteBaseUrl),
     ogType: 'website',
     ogImage,
-    h1: 'Affiliate & Advertising Disclosure',
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: resolveAbsoluteUrl('/', siteBaseUrl) },
-          { '@type': 'ListItem', position: 2, name: 'Affiliate Disclosure', item: canonicalUrl },
-        ],
-      },
-    ],
+    robots: 'noindex, follow',
+    h1: 'Page Not Found (404)',
+    jsonLd: [],
   };
 }

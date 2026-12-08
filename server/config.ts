@@ -43,7 +43,8 @@ const upstreamBase = (process.env.UPSTREAM_SOURCE_URL || 'https://mrxshahin.ai.s
   ''
 );
 
-const appUrl = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+const rawAppUrl = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/$/, '');
+const appUrl = /^https?:\/\//i.test(rawAppUrl) ? rawAppUrl : '';
 
 export const config = {
   rootDir: ROOT_DIR,

@@ -3,8 +3,8 @@ import { DISPLAY_BANNER_ADS } from './displayAdsData';
 import { SPONSOR_ADS_LINKS } from './sponsorsData';
 import { CURATED_SITE_DETAILS } from './siteDetailsData';
 
-export const DATA_LAST_UPDATED_ISO = '2026-12-06';
-export const DATA_LAST_UPDATED_LABEL = 'December 6, 2026';
+export const DATA_LAST_UPDATED_ISO = '2026-12-08';
+export const DATA_LAST_UPDATED_LABEL = 'December 8, 2026';
 
 export const AFFILIATE_DISCLOSURE_SHORT =
   'Disclosure: M R S displays sponsored partner placements and affiliate links (Alibaba WW, AliExpress WW, and listed partners). Clicking external partner offers may earn a commission at no extra cost to you.';

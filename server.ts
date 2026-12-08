@@ -30,6 +30,15 @@ import {
   resolveCuratedSiteDetail,
 } from './src/data/siteDetailsData';
 import type { CatalogServiceItem, ServicesPortalStatus } from './src/types';
+import {
+  buildNotFoundHtml,
+  buildRobotsTxt,
+  buildSitemapXml,
+  injectRouteHeadMetadata,
+  isKnownRoute,
+  rewriteHtmlBaseUrl,
+} from './src/utils/seoDocuments';
+import { normalizeRoutePath } from './src/utils/sitePaths';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -39,10 +48,35 @@ const PORT = config.port;
 const isProd = config.isProd;
 const APP_URL = config.appUrl;
 
+function resolveRequestSiteBaseUrl(req: express.Request): string {
+  if (APP_URL) return APP_URL;
+  const protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const proto = protoHeader === 'http' ? 'http' : 'https';
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim();
+  if (!hostHeader) return `http://localhost:${PORT}`;
+  if (hostHeader.toLowerCase().startsWith('mrmahbubur.github.io')) {
+    return `${proto}://${hostHeader}/Admin`;
+  }
+  return `${proto}://${hostHeader}`;
+}
+
 app.use(enforceHttpsInProduction);
 app.use(createSecurityHeadersMiddleware());
 app.use(createCorsMiddleware());
 app.use(express.json({ limit: '32kb' }));
+app.use('/api', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+app.use('/health', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
 app.use('/api', apiLimiter);
 
 const DATA_DIR = config.dataDir;
@@ -2027,8 +2061,26 @@ async function startServer() {
     res.status(404).json({ success: false, error: 'API endpoint not found.' });
   });
 
-  // Legacy section path redirects (multi-page routes /websites/, /services/, /guides/, /about/, /contact/, /privacy/, /terms/, /disclosure/ serve real HTML directly)
-  app.get('/credentials', (_req, res) => res.redirect(301, '/about/'));
+  // Dynamic SEO endpoints aligned to the active deployment host (Render, Cloud Run, GitHub Pages, local)
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = resolveRequestSiteBaseUrl(req);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildSitemapXml(baseUrl));
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = resolveRequestSiteBaseUrl(req);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildRobotsTxt(baseUrl));
+  });
+
+  // Canonical legacy redirects
+  app.get(['/credentials', '/credentials/'], (_req, res) => res.redirect(301, '/about/'));
+  app.get(['/privacy-policy', '/privacy-policy/'], (_req, res) => res.redirect(301, '/privacy/'));
+  app.get(['/terms-of-service', '/terms-of-service/'], (_req, res) => res.redirect(301, '/terms/'));
+  app.get(['/affiliate-disclosure', '/affiliate-disclosure/'], (_req, res) => res.redirect(301, '/disclosure/'));
   app.get('/skills', (_req, res) => res.redirect(302, '/#skills-section'));
   app.get('/sponsors', (_req, res) => res.redirect(302, '/#sponsors-section'));
 
@@ -2044,7 +2096,7 @@ async function startServer() {
           hmr: false,
           watch: null,
         },
-        appType: 'spa',
+        appType: 'custom',
       })
     );
     vitePromise.catch((err) => {
@@ -2053,7 +2105,42 @@ async function startServer() {
     app.use(async (req, res, next) => {
       try {
         const vite = await vitePromise;
-        vite.middlewares(req, res, next);
+        const baseName = path.posix.basename(req.path || '/');
+        const isInternalVite =
+          req.path.startsWith('/@') ||
+          req.path.startsWith('/src/') ||
+          req.path.startsWith('/node_modules/') ||
+          req.path.startsWith('/__');
+
+        if (req.method !== 'GET' || isInternalVite || baseName.includes('.')) {
+          return vite.middlewares(req, res, next);
+        }
+
+        const normRoute = normalizeRoutePath(req.path);
+        const siteBaseUrl = resolveRequestSiteBaseUrl(req);
+
+        if (!isKnownRoute(normRoute)) {
+          res.status(404);
+          res.setHeader('X-Robots-Tag', 'noindex, follow');
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          return res.send(buildNotFoundHtml(siteBaseUrl, req.path));
+        }
+
+        if (req.path !== '/' && !req.path.endsWith('/')) {
+          const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+          return res.redirect(301, `${normRoute}${qs}`);
+        }
+
+        const templatePath = path.join(config.rootDir, 'index.html');
+        const rawHtml = fs.readFileSync(templatePath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const finalHtml = injectRouteHeadMetadata(transformed, normRoute, siteBaseUrl, true);
+
+        res.status(200);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.send(finalHtml);
       } catch (err) {
         next(err);
       }
@@ -2064,16 +2151,54 @@ async function startServer() {
     const staticDir = fs.existsSync(path.join(distCandidate, 'index.html'))
       ? distCandidate
       : docsCandidate;
-    app.use(express.static(staticDir, { maxAge: '1h', index: 'index.html' }));
+
+    app.use(
+      '/assets',
+      express.static(path.join(staticDir, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
+    );
+    app.use(express.static(staticDir, { maxAge: '1h', index: false, redirect: false }));
+
     app.get('*', (req, res) => {
-      const cleaned = req.path.replace(/^\/+|\/+$/g, '');
+      const siteBaseUrl = resolveRequestSiteBaseUrl(req);
+      const baseName = path.posix.basename(req.path || '/');
+      if (baseName.includes('.')) {
+        res.status(404);
+        res.setHeader('X-Robots-Tag', 'noindex, follow');
+        return res.send(buildNotFoundHtml(siteBaseUrl, req.path));
+      }
+
+      const normRoute = normalizeRoutePath(req.path);
+      if (!isKnownRoute(normRoute)) {
+        res.status(404);
+        res.setHeader('X-Robots-Tag', 'noindex, follow');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.send(buildNotFoundHtml(siteBaseUrl, req.path));
+      }
+
+      if (req.path !== '/' && !req.path.endsWith('/')) {
+        const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        return res.redirect(301, `${normRoute}${qs}`);
+      }
+
+      const cleaned = normRoute.replace(/^\/+|\/+$/g, '');
       const candidateIndex = cleaned
         ? path.join(staticDir, cleaned, 'index.html')
         : path.join(staticDir, 'index.html');
-      if (fs.existsSync(candidateIndex)) {
-        return res.sendFile(candidateIndex);
+
+      if (!fs.existsSync(candidateIndex)) {
+        res.status(404);
+        res.setHeader('X-Robots-Tag', 'noindex, follow');
+        return res.send(buildNotFoundHtml(siteBaseUrl, req.path));
       }
-      res.status(404).sendFile(path.join(staticDir, 'index.html'));
+
+      const html = rewriteHtmlBaseUrl(fs.readFileSync(candidateIndex, 'utf-8'), siteBaseUrl);
+      res.status(200);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      return res.send(html);
     });
   }
 

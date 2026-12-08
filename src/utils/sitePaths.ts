@@ -98,3 +98,14 @@ export function readInitialRoutePath(): string {
   }
   return '/';
 }
+
+export function getClientSiteBaseUrl(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    const pathname = window.location.pathname || '/';
+    if (/^\/admin(\/|$)/i.test(pathname)) {
+      return `${window.location.origin}/Admin`;
+    }
+    return window.location.origin.replace(/\/$/, '');
+  }
+  return DEFAULT_SITE_URL;
+}

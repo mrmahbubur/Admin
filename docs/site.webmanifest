@@ -1,0 +1,31 @@
+{
+  "name": "M R S — Remote IT, Virtual Assistance & Digital Hub",
+  "short_name": "M R S",
+  "description": "Official M R S hub featuring live web portals, remote IT & virtual assistance services, technical guides, and verified credentials.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./mrs_profile_avatar.webp",
+      "sizes": "400x400",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "./mrs_profile_avatar.jpg",
+      "sizes": "400x400",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./site_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

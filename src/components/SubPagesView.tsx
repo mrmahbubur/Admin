@@ -965,6 +965,57 @@ export const SubPagesView: React.FC<SubPagesViewProps> = ({ route, onNavigate })
   // 9. LEGAL & TRUST STATIC PAGES (/privacy/, /terms/, /disclosure/)
   const isPrivacy = route === '/privacy/';
   const isTerms = route === '/terms/';
+  const isDisclosure = route === '/disclosure/';
+
+  if (!isPrivacy && !isTerms && !isDisclosure) {
+    return (
+      <div className="py-16 sm:py-24 bg-[#f4f7fb] dark:bg-[#070b14]">
+        <div className="max-w-[780px] mx-auto px-4 sm:px-6 space-y-6">
+          <div className="text-[12.5px] font-mono text-[#2563eb] dark:text-[#38bdf8] font-semibold">
+            HTTP 404 · Not Found
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#0f172a] dark:text-white tracking-tight">
+            Page Not Found
+          </h1>
+          <p className="text-[16px] text-[#475569] dark:text-[#94a3b8] leading-relaxed">
+            No page exists at <code className="font-mono text-[14px]">{route}</code> inside the {SITE_IDENTITY.siteName} hub. Browse one of our verified sections below:
+          </p>
+          <nav aria-label="404 Recovery Navigation" className="flex flex-wrap gap-3 pt-2">
+            <a
+              {...makeNavProps('/')}
+              className="px-5 py-2.5 min-h-[44px] inline-flex items-center rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[13.5px] font-bold"
+            >
+              Return Home
+            </a>
+            <a
+              {...makeNavProps('/websites/')}
+              className="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] text-[#0f172a] dark:text-white text-[13.5px] font-semibold"
+            >
+              Websites Directory ({counts.websitesCount})
+            </a>
+            <a
+              {...makeNavProps('/services/')}
+              className="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] text-[#0f172a] dark:text-white text-[13.5px] font-semibold"
+            >
+              All Services ({counts.totalServices})
+            </a>
+            <a
+              {...makeNavProps('/guides/')}
+              className="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] text-[#0f172a] dark:text-white text-[13.5px] font-semibold"
+            >
+              Guides
+            </a>
+            <a
+              {...makeNavProps('/contact/')}
+              className="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg border border-[#dbe3ee] dark:border-[#1c273b] bg-white dark:bg-[#0c121e] text-[#0f172a] dark:text-white text-[13.5px] font-semibold"
+            >
+              Contact {SITE_IDENTITY.siteName}
+            </a>
+          </nav>
+        </div>
+      </div>
+    );
+  }
 
   const pageTitle = isPrivacy
     ? 'Privacy Policy'
@@ -1072,7 +1123,7 @@ export const SubPagesView: React.FC<SubPagesViewProps> = ({ route, onNavigate })
           </div>
         )}
 
-        {!isPrivacy && !isTerms && (
+        {isDisclosure && (
           <div className="space-y-6 text-[15px] text-[#475569] dark:text-[#94a3b8] leading-relaxed">
             <section className="space-y-2">
               <h2 className="font-display text-xl font-bold text-[#0f172a] dark:text-white">

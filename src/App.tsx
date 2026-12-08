@@ -12,6 +12,7 @@ import { Footer } from './components/Footer';
 import { StudioProvider, useStudio } from './context/StudioContext';
 import { getPageMeta } from './utils/pageMeta';
 import {
+  getClientSiteBaseUrl,
   getRouteDepth,
   normalizeRoutePath,
   readInitialRoutePath,
@@ -122,7 +123,8 @@ function MainLayout({ initialRoute }: MainLayoutProps) {
   );
 
   useEffect(() => {
-    const meta = getPageMeta(currentRoute);
+    const siteBaseUrl = getClientSiteBaseUrl();
+    const meta = getPageMeta(currentRoute, siteBaseUrl);
     document.title = meta.title;
     document.documentElement.dataset.mrsRoute = meta.route;
     document.documentElement.dataset.mrsDepth = String(getRouteDepth(meta.route));
@@ -133,14 +135,29 @@ function MainLayout({ initialRoute }: MainLayoutProps) {
     };
 
     setMetaTag('meta[name="description"]', 'content', meta.description);
+    setMetaTag('meta[name="robots"]', 'content', meta.robots);
     setMetaTag('meta[property="og:title"]', 'content', meta.title);
     setMetaTag('meta[property="og:description"]', 'content', meta.description);
     setMetaTag('meta[property="og:type"]', 'content', meta.ogType);
     setMetaTag('meta[property="og:url"]', 'content', meta.canonicalUrl);
+    setMetaTag('meta[property="og:image"]', 'content', meta.ogImage);
     setMetaTag('meta[property="og:site_name"]', 'content', adminProfile.siteName || 'M R S');
     setMetaTag('meta[name="twitter:title"]', 'content', meta.title);
     setMetaTag('meta[name="twitter:description"]', 'content', meta.description);
+    setMetaTag('meta[name="twitter:image"]', 'content', meta.ogImage);
     setMetaTag('link[rel="canonical"]', 'href', meta.canonicalUrl);
+
+    if (typeof document.head !== 'undefined') {
+      const existingLd = document.head.querySelectorAll('script[type="application/ld+json"]');
+      existingLd.forEach((node) => node.remove());
+      meta.jsonLd.forEach((schema) => {
+        const script = document.createElement('script');
+        script.type = 'application/ld+json';
+        script.setAttribute('data-mrs-jsonld', 'true');
+        script.textContent = JSON.stringify(schema);
+        document.head.appendChild(script);
+      });
+    }
   }, [currentRoute, adminProfile.siteName]);
 
   useEffect(() => {
